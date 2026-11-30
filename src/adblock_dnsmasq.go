@@ -41,27 +41,65 @@ func dnsmasqUciSupported() bool {
 func dnsmasqEnsureUci(path string) bool {
 	out, _ := run2("uci", "show", "dhcp.@dnsmasq[0]")
 	quoted := "'" + path + "'"
-	hasOpt := func(opt string) bool {
+	// Padankan ikut nama pilihan sahaja: "uci show dhcp.@dnsmasq[0]" mencetak
+	// nama bahagian sebenar (cth. dhcp.cfg01411c.addnhosts=) pada sesetengah
+	// firmware, bukan "dhcp.@dnsmasq[0].", jadi semakan awalan tetap gagal
+	// dan baris yang sama ditambah berulang kali.
+	count := func(opt string) int {
+		n := 0
 		for _, ln := range strings.Split(out, "\n") {
-			if strings.HasPrefix(ln, "dhcp.@dnsmasq[0]."+opt+"=") && strings.Contains(ln, quoted) {
-				return true
+			i := strings.Index(ln, "."+opt+"=")
+			if i < 0 || !strings.HasPrefix(ln, "dhcp.") {
+				continue
 			}
+			n += strings.Count(ln[i:], quoted)
 		}
-		return false
+		return n
 	}
-	added := false
-	if !hasOpt("addnhosts") {
-		_, _ = run2("uci", "add_list", "dhcp.@dnsmasq[0].addnhosts="+path)
-		added = true
+	changed := false
+	for _, opt := range []string{"addnhosts", "addnmount"} {
+		switch n := count(opt); {
+		case n == 0:
+			_, _ = run2("uci", "add_list", "dhcp.@dnsmasq[0]."+opt+"="+path)
+			changed = true
+		case n > 1:
+			// buang pendua lama: padam senarai itu dan tambah semula satu baris
+			dnsmasqDedupe(opt, path, out)
+			changed = true
+		}
 	}
-	if !hasOpt("addnmount") {
-		_, _ = run2("uci", "add_list", "dhcp.@dnsmasq[0].addnmount="+path)
-		added = true
+	// Kaunter Sekat Iklan membaca log dnsmasq; hidupkan log soalan jika belum.
+	if !strings.Contains(out, ".logqueries='1'") {
+		_, _ = run2("uci", "set", "dhcp.@dnsmasq[0].logqueries=1")
+		changed = true
 	}
-	if added {
+	if changed {
 		_, _ = run2("uci", "commit", "dhcp")
 	}
-	return added
+	return changed
+}
+
+// dnsmasqDedupe: kekalkan entri lain dalam senarai, buang semua salinan path
+// kita, kemudian tambah tepat satu.
+func dnsmasqDedupe(opt, path, show string) {
+	var keep []string
+	for _, ln := range strings.Split(show, "\n") {
+		i := strings.Index(ln, "."+opt+"=")
+		if i < 0 || !strings.HasPrefix(ln, "dhcp.") {
+			continue
+		}
+		for _, f := range strings.Split(strings.TrimSpace(ln[i+len(opt)+2:]), "' '") {
+			f = strings.Trim(f, "'")
+			if f != "" && f != path {
+				keep = append(keep, f)
+			}
+		}
+	}
+	_, _ = run2("uci", "-q", "delete", "dhcp.@dnsmasq[0]."+opt)
+	for _, f := range keep {
+		_, _ = run2("uci", "add_list", "dhcp.@dnsmasq[0]."+opt+"="+f)
+	}
+	_, _ = run2("uci", "add_list", "dhcp.@dnsmasq[0]."+opt+"="+path)
 }
 
 func dnsmasqRestart() {
@@ -139,6 +177,7 @@ func dnsmasqSyncHosts(c AdCfg) {
 	if changed || firstSetup {
 		dnsmasqRestart()
 	}
+	dnsLogStart()
 }
 
 // dnsmasqClearHosts: bila Sekat Iklan dimatikan, kosongkan fail supaya tiada
@@ -147,6 +186,7 @@ func dnsmasqClearHosts() {
 	if !dnsmasqUciSupported() {
 		return
 	}
+	dnsLogStop()
 	path := dnsmasqHostsFile()
 	old, err := os.ReadFile(path)
 	if err != nil || len(old) == 0 {
