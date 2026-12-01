@@ -101,6 +101,26 @@ body.app .c,body.app .pf,body.app .sp2,body.app .ses,body.app .tt,body.app .mt{b
 body.app .sp2 b{background:linear-gradient(90deg,var(--tx),var(--ac));-webkit-background-clip:text;background-clip:text;color:transparent}
 body.app nav div.on{background:linear-gradient(145deg,color-mix(in srgb,var(--ac) 28%,transparent),color-mix(in srgb,var(--ac2) 18%,transparent))}
 body.app .mt .ic,body.app .pf .ic{border-radius:50%}
+
+/* v1.2.11 warna-warni */
+.pf:not([data-t]){--pc:#38bdf8;border-left:4px solid var(--pc)}
+.pf:not([data-t]):nth-of-type(5n+1){--pc:#ff5d8f}.pf:not([data-t]):nth-of-type(5n+2){--pc:#ffb020}.pf:not([data-t]):nth-of-type(5n+3){--pc:#4ade80}.pf:not([data-t]):nth-of-type(5n+4){--pc:#38bdf8}.pf:not([data-t]):nth-of-type(5n+5){--pc:#a78bfa}
+.pf:not([data-t]) .ic{background:linear-gradient(135deg,color-mix(in srgb,var(--pc) 42%,transparent),color-mix(in srgb,var(--pc) 10%,transparent))}.pf:not([data-t]) .ic svg{stroke:var(--pc)}
+.pf.sel:not([data-t]){box-shadow:0 0 0 1px var(--pc),0 8px 26px color-mix(in srgb,var(--pc) 30%,transparent)}
+.nd{flex-wrap:wrap;row-gap:10px}.nd .sp{flex:1 1 0}.nd .nm{white-space:normal;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;background:linear-gradient(90deg,var(--tx),var(--pc));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.nd .nact{flex:1 0 100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-left:58px;box-sizing:border-box}.nd .nact button:first-of-type{margin-left:auto}
+.tag[data-k=ws]{background:#3b1d4a;color:#f0abfc}.tag[data-k=grpc]{background:#4a3414;color:#fdba74}.tag[data-k=tcp]{background:#16324a;color:#7dd3fc}.tag[data-k=xhttp],.tag[data-k=httpupgrade],.tag[data-k=h2]{background:#143c3c;color:#5eead4}.tag[data-k=kcp]{background:#4a2a14;color:#fcd34d}
+.tag[data-s=tls]{background:#14391f;color:#86efac}.tag[data-s=reality]{background:#4a1a33;color:#f9a8d4}.tag[data-s=none]{background:#2a2f45;color:#a5b0d0}
+h2,.sec{background:linear-gradient(90deg,#ff5d8f,#ffb020,#4ade80,#38bdf8,#a78bfa,#ff5d8f);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:vpFlow 9s linear infinite}
+.tab.on,.nav .on,button.p{background-image:linear-gradient(135deg,var(--ac),var(--ac2))}
+.fab{background:linear-gradient(135deg,#ff5d8f,#ffb020 45%,#38bdf8);color:#fff;animation:fabg 6s ease-in-out infinite}@keyframes fabg{50%{filter:hue-rotate(60deg) saturate(1.2)}}
+.pw:not(.off) i{border-color:transparent;border-image:none;background:conic-gradient(from 0deg,#ff5d8f,#ffb020,#4ade80,#38bdf8,#a78bfa,#ff5d8f);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));animation:rip 3.6s ease-out infinite,hsp 5s linear infinite}
+.pw:not(.off) button{background:radial-gradient(circle at 30% 24%,#fff8,transparent 40%),conic-gradient(from 0deg,#ff5d8f,#ffb020,#4ade80,#38bdf8,#a78bfa,#ff5d8f)!important;background-blend-mode:normal;animation:pcs 6s linear infinite!important;box-shadow:0 0 54px #a78bfa88}
+@keyframes pcs{to{filter:hue-rotate(360deg)}}@keyframes hsp{to{filter:hue-rotate(360deg)}}
+body.app .pw:not(.off)::after{background:conic-gradient(from 0deg,transparent 0 35%,#ff5d8f 50%,#ffb020 65%,#4ade80 80%,#38bdf8 92%,#a78bfa 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px))}
+.pw:not(.off)::before{content:'';position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(from 180deg,#ff5d8f55,#38bdf855,#4ade8055,#ffb02055,#ff5d8f55);filter:blur(16px);animation:spn 7s linear infinite reverse}
+.ses{border-color:#a78bfa66}.ses i{background:linear-gradient(135deg,#4ade80,#38bdf8)}
+@media (prefers-reduced-motion:reduce){.pw:not(.off)::before,.pw:not(.off) i,.pw:not(.off) button,h2,.sec,.fab{animation:none!important}}
 </style></head><body>
 <div id="app"></div><div id="sc"></div>
 <script>
@@ -519,7 +539,7 @@ function rProf(m){m.innerHTML='<div class="tt"><div id="t1" class="'+(T.pro=='p'
 function lNodes(){api('/api/nodes').then(function(ns){P.nodes=ns;var b=$('pb2');if(!b)return;
  var h='<div class="row" style="margin-bottom:10px"><button id="pg">'+ic('pulse','style="width:18px;height:18px;vertical-align:-3px;stroke:currentColor;fill:none;stroke-width:2"')+' Uji semua</button><span class="mu sp" style="text-align:right">'+ns.length+' profil</span></div>';
  if(!ns.length)h+='<div class="c mu" style="text-align:center">Tiada profil. Tekan + untuk tambah VLESS, VMess, SSH atau WireGuard</div>';
- ns.forEach(function(n){h+='<div class="pf'+(n.sel?' sel':'')+'" data-i="'+n.i+'"><span class="ic">'+ic('db')+'</span><div class="sp"><div class="nm">'+esc(n.name)+'</div><div class="mu">'+esc(n.host)+':'+n.port+' <b id="ms'+n.i+'"></b></div></div><span class="tag g">'+esc(n.net)+'</span><span class="tag">'+esc(n.sec)+'</span><button data-e="'+n.i+'" title="Edit">✎</button><button class="d" data-d="'+n.i+'">'+ic('out','style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;display:none"')+'✕</button></div>'});
+ ns.forEach(function(n){h+='<div class="pf nd'+(n.sel?' sel':'')+'" data-i="'+n.i+'"><span class="ic">'+ic('db')+'</span><div class="sp"><div class="nm">'+esc(n.name)+'</div><div class="mu">'+esc(n.host)+':'+n.port+' <b id="ms'+n.i+'"></b></div></div><div class="nact"><span class="tag g" data-k="'+esc(String(n.net).toLowerCase())+'">'+esc(n.net)+'</span><span class="tag" data-s="'+esc(String(n.sec).toLowerCase())+'">'+esc(n.sec)+'</span><button data-e="'+n.i+'" title="Edit">✎</button><button class="d" data-d="'+n.i+'">'+ic('out','style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;display:none"')+'✕</button></div></div>'});
  b.innerHTML=h;
  [].forEach.call(b.querySelectorAll('.pf'),function(e){e.onclick=function(ev){if(ev.target.dataset.d!=null||ev.target.dataset.e!=null)return;if(S.locked){toast('Aktifkan lesen dahulu');return}api('/api/node/use',e.dataset.i).then(function(r){toast(r.msg);load();lNodes()})}});
   [].forEach.call(b.querySelectorAll('button[data-e]'),function(e){e.onclick=function(){editNode(+e.dataset.e)}});
