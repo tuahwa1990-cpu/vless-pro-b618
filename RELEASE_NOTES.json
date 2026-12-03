@@ -1,15 +1,26 @@
 {
-  "version": "1.2.14",
+  "version": "1.2.15",
   "date": "2026-12-04",
   "size": 0,
-  "title": "Uji sambungan melalui VLESS atau data SIM asal",
+  "title": "Uji Sambungan tunjuk sama ada internet melalui VLESS atau data SIM",
   "items": [
-    "Baharu: butang Uji Sambungan pada skrin Utama. Pilih Melalui VLESS, Data SIM asal atau kedua-duanya untuk melihat kependaman, kehilangan paket, kelajuan muat turun dan IP awam.",
-    "Dengan ini anda boleh melihat sendiri sama ada masalah datang daripada node VLESS atau daripada SIM dan liputan anda.",
-    "Ciri yang sama juga ada dalam apl VLESS Pro pada skrin Utama.",
+    "Baharu: butang Dari mana internet saya? pada Uji Sambungan. Ia membandingkan IP peranti anda dengan IP melalui VLESS dan IP melalui data SIM, lalu memberitahu internet anda sedang melalui node VLESS atau data SIM asal.",
+    "Pilihan Kedua-duanya kini turut menunjukkan sumber internet selepas keputusan kedua-dua ujian.",
     "Penambahbaikan dalaman. Semua fungsi lain sama."
   ],
   "history": [
+    {
+      "version": "1.2.14",
+      "date": "2026-12-04",
+      "size": 0,
+      "title": "Uji sambungan melalui VLESS atau data SIM asal",
+      "items": [
+        "Baharu: butang Uji Sambungan pada skrin Utama. Pilih Melalui VLESS, Data SIM asal atau kedua-duanya untuk melihat kependaman, kehilangan paket, kelajuan muat turun dan IP awam.",
+        "Dengan ini anda boleh melihat sendiri sama ada masalah datang daripada node VLESS atau daripada SIM dan liputan anda.",
+        "Ciri yang sama juga ada dalam apl VLESS Pro pada skrin Utama.",
+        "Penambahbaikan dalaman. Semua fungsi lain sama."
+      ]
+    },
     {
       "version": "1.2.13",
       "date": "2026-12-03",

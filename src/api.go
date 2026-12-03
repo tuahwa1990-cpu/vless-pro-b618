@@ -162,7 +162,7 @@ func serve() {
 		jr(w, probeIP(r.URL.Query().Get("force") == "1"))
 	})
 	mux.HandleFunc("/api/uji", func(w http.ResponseWriter, r *http.Request) {
-		jr(w, ujiSambungan(r.URL.Query().Get("via")))
+		jr(w, ujiSambungan(r.URL.Query().Get("via"), r.URL.Query().Get("cepat") == "1"))
 	})
 	mux.HandleFunc("/api/overview", func(w http.ResponseWriter, r *http.Request) {
 		tot, free := meminfo()

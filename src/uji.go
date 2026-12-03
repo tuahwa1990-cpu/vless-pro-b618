@@ -23,7 +23,7 @@ func ujiClient(via string, t time.Duration) *http.Client {
 	return &http.Client{Timeout: t, Transport: &http.Transport{DisableKeepAlives: true, DialContext: dialIPv4, TLSClientConfig: &tls.Config{RootCAs: netTLSPool}}}
 }
 
-func ujiSambungan(via string) map[string]any {
+func ujiSambungan(via string, cepat bool) map[string]any {
 	res := map[string]any{"ok": false, "via": via}
 	if via != "vless" && via != "sim" {
 		res["msg"] = "Mod ujian tidak sah"
@@ -39,7 +39,10 @@ func ujiSambungan(via string) map[string]any {
 	}
 	defer atomic.StoreInt32(&ujiBerjalan, 0)
 
-	const hantar = 3
+	hantar := 3
+	if cepat {
+		hantar = 1
+	}
 	var ms []int
 	for i := 0; i < hantar; i++ {
 		cl := ujiClient(via, 5*time.Second)
@@ -81,6 +84,9 @@ func ujiSambungan(via string) map[string]any {
 		}
 	}
 
+	if cepat {
+		return res
+	}
 	t0 := time.Now()
 	if r, err := ujiClient(via, 8*time.Second).Get("https://speed.cloudflare.com/__down?bytes=1500000"); err == nil {
 		n, _ := io.Copy(io.Discard, io.LimitReader(r.Body, 1500000))
