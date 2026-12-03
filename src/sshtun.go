@@ -153,7 +153,7 @@ func sshDialRaw(p *Parsed) (net.Conn, error) {
 	// laluan WAN IPv6 langsung, dan util jatuh balik ke IPv4 tidak berlaku dengan baik pada
 	// firmware/kernel peranti ini — sama seperti punca muat turun Sekat Iklan gagal (lihat
 	// netutil.go). Paksa IPv4 terus di sini mengelakkan masalah itu untuk nod SSH.
-	conn, err := net.DialTimeout("tcp4", target, 15*time.Second)
+	conn, err := dialNodeTCP4(target)
 	if err != nil {
 		return nil, err
 	}

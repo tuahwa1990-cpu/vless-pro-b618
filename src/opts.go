@@ -30,6 +30,8 @@ type Opts struct {
 	LogLevel  string `json:"loglevel"`
 	Reboot    string `json:"reboot"`  // HH:MM atau kosong
 	VPNMode   string `json:"vpnmode"` // redirect | tproxy | tun
+	Mux       bool   `json:"mux"`     // Mux/XUDP ke nod (nod tanpa flow Vision)
+	TFO       bool   `json:"tfo"`     // TCP Fast Open (kernel 4.11+)
 }
 
 var optMu sync.Mutex
@@ -443,5 +445,6 @@ func optsView(o Opts) map[string]any {
 	b, _ := json.Marshal(o)
 	_ = json.Unmarshal(b, &m)
 	m["cap_tproxy"], m["cap_tun"], m["vpnmode_eff"] = tp, tun, vpnModeEff()
+	m["cap_tfo"], m["cap_bbr"] = tfoOK(), bbrOK()
 	return m
 }

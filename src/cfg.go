@@ -96,7 +96,9 @@ func proxyOut(p *Parsed, tag string) map[string]any {
 	// IPv6 gagal serta-merta dan tidak jatuh balik dengan baik ke IPv4 pada peranti ini (sama
 	// punca dengan pembetulan muat turun Sekat Iklan, lihat netutil.go), menyebabkan sambungan
 	// ke nod gagal walaupun IPv4 berfungsi sepenuhnya.
-	ss := map[string]any{"network": p.Net, "sockopt": map[string]any{"mark": 254, "domainStrategy": "UseIPv4"}}
+	// sockTune (laju.go): + keepalive TCP, BBR dan TCP Fast Open bila disokong.
+	o := loadOpts()
+	ss := map[string]any{"network": p.Net, "sockopt": sockTune(o)}
 	sec := p.Sec
 	if sec == "" {
 		sec = "none"
@@ -163,12 +165,16 @@ func proxyOut(p *Parsed, tag string) map[string]any {
 		}
 		ss["httpupgradeSettings"] = h
 	}
-	return map[string]any{
+	out := map[string]any{
 		"tag": tag, "protocol": protocol,
 		"settings": map[string]any{"vnext": []any{map[string]any{
 			"address": p.Host, "port": p.Port, "users": []any{user}}}},
 		"streamSettings": ss,
 	}
+	if m := muxFor(p, o); m != nil {
+		out["mux"] = m
+	}
+	return out
 }
 
 func buildConfig(ps []*Parsed, direct []string) map[string]any {
@@ -190,7 +196,7 @@ func buildConfig(ps []*Parsed, direct []string) map[string]any {
 	}
 	outs = append(outs,
 		map[string]any{"tag": "direct", "protocol": "freedom",
-			"streamSettings": map[string]any{"sockopt": map[string]any{"mark": 254, "domainStrategy": "UseIPv4"}}},
+			"streamSettings": map[string]any{"sockopt": sockTune(o)}},
 		map[string]any{"tag": "block", "protocol": "blackhole"})
 	rule := func(m map[string]any) map[string]any {
 		m["type"] = "field"
@@ -225,7 +231,10 @@ func buildConfig(ps []*Parsed, direct []string) map[string]any {
 		rules = append(rules, map[string]any{"type": "field", "ip": ips, "outboundTag": "direct"})
 	}
 	rules = append(rules, rule(map[string]any{"network": "tcp,udp"}))
-	rules = append([]any{map[string]any{"type": "field", "inboundTag": []any{"api"}, "outboundTag": "api"}}, rules...)
+	rules = append([]any{map[string]any{"type": "field", "inboundTag": []any{"api"}, "outboundTag": "api"},
+		// Pertanyaan DNS dalaman Xray (untuk cari IP hos nod dan penghalaan) sentiasa terus, bukan melalui
+		// nod: jika melalui nod, nod perlu IP dirinya dahulu -> berpusing dan sambungan gagal.
+		map[string]any{"type": "field", "inboundTag": []any{"dns-internal"}, "outboundTag": "direct"}}, rules...)
 	routing := map[string]any{"domainStrategy": rt.DS, "rules": rules}
 	sniff := map[string]any{"enabled": true, "destOverride": []any{"http", "tls"}}
 	inbs := []any{
@@ -261,16 +270,24 @@ func buildConfig(ps []*Parsed, direct []string) map[string]any {
 		"outbounds": outs,
 		"routing":   routing,
 	}
+	// DNS dalaman Xray sentiasa ada (dengan cache): pelayan pilihan pengguna, atau "localhost"
+	// (penyelesai modem sendiri) bila tiada. Tag dns-internal dihalakan terus (lihat peraturan di atas).
 	if o.DNS != "" {
-		cfg["dns"] = map[string]any{"servers": []any{o.DNS}, "queryStrategy": o.QS}
+		cfg["dns"] = map[string]any{"servers": []any{o.DNS}, "queryStrategy": o.QS, "tag": "dns-internal"}
+	} else if !safeGen() {
+		cfg["dns"] = map[string]any{"servers": []any{"localhost"}, "queryStrategy": o.QS, "tag": "dns-internal"}
 	}
 	if multi {
 		st := curStrat()
 		routing["balancers"] = []any{map[string]any{"tag": "bal", "selector": []any{"px-"},
 			"strategy": map[string]any{"type": st}}}
 		if st == "leastPing" {
-			cfg["observatory"] = map[string]any{"subjectSelector": []any{"px-"},
-				"probeUrl": o.PingURL, "probeInterval": "60s"}
+			// Ujian semua nod serentak setiap 30 saat: nod yang mati dikesan dan ditinggalkan lebih cepat.
+			ob := map[string]any{"subjectSelector": []any{"px-"}, "probeUrl": o.PingURL, "probeInterval": "30s", "enableConcurrency": true}
+			if safeGen() {
+				ob = map[string]any{"subjectSelector": []any{"px-"}, "probeUrl": o.PingURL, "probeInterval": "60s"}
+			}
+			cfg["observatory"] = ob
 		}
 	}
 	return cfg
@@ -315,6 +332,10 @@ func genConfig() error {
 	ps, _, err := activeParsed()
 	if err != nil {
 		return err
+	}
+	if !safeGen() {
+		kernelTune(loadOpts())
+		pinNodeHosts(ps)
 	}
 	b, _ := json.MarshalIndent(buildConfig(ps, directList()), "", " ")
 	_ = os.MkdirAll(home+"/run", 0700)

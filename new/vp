@@ -153,6 +153,7 @@ fw_off() {
   while $I -D PREROUTING -i br0 -p tcp --dport 53 -j REDIRECT --to-ports 10855 2>/dev/null; do :; done
   # QUIC (UDP 443) tidak melalui terowong; halangan dibuang supaya aplikasi jatuh ke TCP
   for T in REJECT DROP; do while iptables -D FORWARD -i br0 -p udp --dport 443 -j $T 2>/dev/null; do :; done; done
+  while iptables -t mangle -D FORWARD -i br0 -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null; do :; done
   $I -F VLESSPRO 2>/dev/null; $I -X VLESSPRO 2>/dev/null
   vpn_off
 }
@@ -167,6 +168,9 @@ fw_on() {
   $I -A PREROUTING -i br0 -p udp --dport 53 -j REDIRECT --to-ports 10854
   $I -A PREROUTING -i br0 -p tcp --dport 53 -j REDIRECT --to-ports 10854
   vpn_rules || return 1
+  # MSS clamp untuk trafik yang dihantar terus (bukan melalui xray): elak laman tersangkut bila MTU
+  # laluan mudah alih lebih kecil. Diabaikan jika kernel tiada modul TCPMSS.
+  iptables -t mangle -I FORWARD 1 -i br0 -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu 2>/dev/null
   # UDP tidak dialihkan ke Xray: QUIC (UDP 443) dihalang supaya YouTube/Chrome terus guna TCP melalui nod.
   # Matikan dengan fail etc/noquicblock.
   if [ ! -f $H/etc/noquicblock ]; then
@@ -211,14 +215,28 @@ stop_xray() {
   for q in $(pids_exe $H/bin/xray); do kill -9 $q; done
   rm -f $R/xray.pid
 }
+# had memori lembut xray: 1/4 RAM (min 24 MiB, maks 256 MiB) supaya GC bekerja lebih awal dan xray
+# tidak dimatikan sistem kerana kehabisan memori pada modem RAM kecil.
+xmem() {
+  m=$(awk '/^MemTotal:/{print int($2/1024/4)}' /proc/meminfo 2>/dev/null)
+  [ -n "$m" ] || m=64
+  [ "$m" -lt 24 ] && m=24
+  [ "$m" -gt 256 ] && m=256
+  echo "${m}MiB"
+}
 start_xray() {
   X=$(xbin)
   [ -n "$X" ] || { echo "xray tiada"; return 1; }
   VP_VPNMODE=$(emode) $VPRO gen || return 1
-  "$X" run -test -c $R/xray.json >$R/test.out 2>&1 || { echo "konfigurasi ditolak xray"; return 1; }
+  if ! "$X" run -test -c $R/xray.json >$R/test.out 2>&1; then
+    # xray/kernel lama menolak tetapan laju (keepalive, BBR, Mux...): jana semula konfigurasi asas
+    VP_SAFE=1 VP_VPNMODE=$(emode) $VPRO gen || return 1
+    "$X" run -test -c $R/xray.json >$R/test.out 2>&1 || { echo "konfigurasi ditolak xray"; return 1; }
+    echo "tetapan laju tidak disokong xray ini: guna konfigurasi asas"
+  fi
   stop_xray
   : > $R/xray.out
-  ( "$X" run -c $R/xray.json >>$R/xray.out 2>&1 </dev/null & echo $! > $R/xray.pid )
+  ( GOMEMLIMIT=$(xmem) "$X" run -c $R/xray.json >>$R/xray.out 2>&1 </dev/null & echo $! > $R/xray.pid )
   n=0
   while [ $n -lt 15 ]; do
     netstat -ltn 2>/dev/null | awk '$4 ~ /:12346$/{f=1} END{exit !f}' && return 0

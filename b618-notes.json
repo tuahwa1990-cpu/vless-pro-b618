@@ -1,19 +1,37 @@
 {
-  "version": "1.2.17",
+  "version": "1.2.18",
   "date": "2026-12-04",
-  "size": 3346955,
-  "title": "Uji Sambungan beri kesimpulan dan cadangan tindakan",
+  "size": 3356196,
+  "title": "Sambungan ke nod lebih stabil dan laju",
   "items": [
-    "Dari mana internet saya? kini memberi kesimpulan yang jelas: internet melalui VLESS, melalui data SIM, VLESS tidak aktif, node bermasalah, atau SIM tiada internet.",
-    "Setiap keputusan gagal kini disertakan cadangan tindakan, contohnya tekan Sambung, tukar profil atau semak pakej data SIM.",
-    "Semakan IP peranti tidak lagi tersangkut dan berhenti selepas 5 saat.",
+    "Keepalive TCP ke nod: sambungan senyap tidak lagi diputuskan rangkaian, jadi kurang \"putus sendiri\".",
+    "BBR dihidupkan automatik jika kernel modem menyokongnya, untuk kelajuan lebih baik pada rangkaian sibuk.",
+    "MTU probing dan MSS clamp: elak laman atau apl tersangkut loading pada rangkaian data mudah alih.",
+    "Cache IP nod: jika DNS rangkaian gagal, modem sambung terus guna IP terakhir yang berjaya.",
+    "Kumpulan profil: semua nod diuji serentak setiap 30 saat, jadi nod yang mati ditinggalkan lebih cepat.",
+    "DNS dalaman dengan cache sentiasa aktif. Pembetulan: DNS tersuai kini tidak lagi menyebabkan nod gagal sambung.",
+    "Baharu dalam Tetapan: pilihan Mux / XUDP dan TCP Fast Open (TCP Fast Open hanya jika kernel modem menyokongnya).",
+    "Had memori xray mengikut saiz RAM modem, supaya xray tidak dimatikan sistem pada modem RAM kecil.",
+    "Jika xray modem tidak menyokong tetapan baharu, VLESS Pro guna konfigurasi asas secara automatik supaya tetap bersambung.",
     "Penambahbaikan dalaman. Semua fungsi lain sama."
   ],
   "history": [
     {
+      "version": "1.2.17",
+      "date": "2026-12-04",
+      "size": 3356196,
+      "title": "Uji Sambungan beri kesimpulan dan cadangan tindakan",
+      "items": [
+        "Dari mana internet saya? kini memberi kesimpulan yang jelas: internet melalui VLESS, melalui data SIM, VLESS tidak aktif, node bermasalah, atau SIM tiada internet.",
+        "Setiap keputusan gagal kini disertakan cadangan tindakan, contohnya tekan Sambung, tukar profil atau semak pakej data SIM.",
+        "Semakan IP peranti tidak lagi tersangkut dan berhenti selepas 5 saat.",
+        "Penambahbaikan dalaman. Semua fungsi lain sama."
+      ]
+    },
+    {
       "version": "1.2.16",
       "date": "2026-12-04",
-      "size": 3346955,
+      "size": 3356196,
       "title": "Dari mana internet saya tidak lagi tersangkut",
       "items": [
         "Dibaiki: semakan Dari mana internet saya? tersangkut lama pada Sedang menguji. Kini ia cuba beberapa perkhidmatan dan berhenti selepas 5 saat dengan keputusan yang jelas.",
@@ -23,7 +41,7 @@
     {
       "version": "1.2.15",
       "date": "2026-12-04",
-      "size": 3346955,
+      "size": 3356196,
       "title": "Uji Sambungan tunjuk sama ada internet melalui VLESS atau data SIM",
       "items": [
         "Baharu: butang Dari mana internet saya? pada Uji Sambungan. Ia membandingkan IP peranti anda dengan IP melalui VLESS dan IP melalui data SIM, lalu memberitahu internet anda sedang melalui node VLESS atau data SIM asal.",
@@ -34,7 +52,7 @@
     {
       "version": "1.2.14",
       "date": "2026-12-04",
-      "size": 3346955,
+      "size": 3356196,
       "title": "Uji sambungan melalui VLESS atau data SIM asal",
       "items": [
         "Baharu: butang Uji Sambungan pada skrin Utama. Pilih Melalui VLESS, Data SIM asal atau kedua-duanya untuk melihat kependaman, kehilangan paket, kelajuan muat turun dan IP awam.",
@@ -46,7 +64,7 @@
     {
       "version": "1.2.13",
       "date": "2026-12-03",
-      "size": 3346955,
+      "size": 3356196,
       "title": "Pembetulan: nod VLESS dan nod SSH susah/gagal sambung",
       "items": [
         "Punca dijumpai: pada sesetengah unit dan sesetengah nod, sambungan cuba guna IPv6 walaupun rangkaian modem tiada laluan IPv6 langsung — kini dipaksa guna IPv4 untuk sambungan terus ke nod (VLESS/VMess) dan juga terowong SSH, supaya sambungan sentiasa berjaya guna IPv4.",
@@ -58,7 +76,7 @@
     {
       "version": "1.2.12",
       "date": "2026-12-03",
-      "size": 3346955,
+      "size": 3356196,
       "title": "Paparan lebih padat dalam NetWrt dan skrin kecil",
       "items": [
         "Pembetulan: nama profil dan tajuk tidak lagi terlalu besar pada skrin telefon atau bila dibuka dalam panel NetWrt, jadi lebih banyak profil muat pada satu skrin.",
@@ -70,7 +88,7 @@
     {
       "version": "1.2.11",
       "date": "2026-12-01",
-      "size": 3346955,
+      "size": 3356196,
       "title": "Paparan warna-warni dan nama profil kini jelas",
       "items": [
         "Baharu: kad profil kini berwarna-warni dengan label jenis (WS, gRPC, TLS, Reality) berlainan warna, dan nama profil dipaparkan penuh (sehingga 3 baris) tanpa tersorok.",
