@@ -1,15 +1,27 @@
 {
-  "version": "1.2.11",
-  "date": "2026-12-01",
-  "size": 3201361,
-  "title": "Paparan warna-warni dan nama profil kini jelas",
+  "version": "1.2.12",
+  "date": "2026-12-03",
+  "size": 3201983,
+  "title": "Paparan lebih padat dalam NetWrt dan skrin kecil",
   "items": [
-    "Baharu: kad profil kini berwarna-warni dengan label jenis (WS, gRPC, TLS, Reality) berlainan warna, dan nama profil dipaparkan penuh (sehingga 3 baris) tanpa tersorok.",
-    "Baharu: butang sambung kini bergerak dengan warna pelangi bila VLESS Pro diaktifkan, lengkap dengan cincin warna berputar dan cahaya lembut.",
-    "Baharu: tajuk dan butang tambah profil menggunakan gradien warna yang bergerak perlahan.",
+    "Pembetulan: nama profil dan tajuk tidak lagi terlalu besar pada skrin telefon atau bila dibuka dalam panel NetWrt, jadi lebih banyak profil muat pada satu skrin.",
+    "Pembetulan: butang tambah (+) tidak lagi menutup butang edit dan padam pada profil terakhir. Senarai boleh digulung melepasinya.",
+    "Pembetulan: bar tajuk, kad dan butang dikecilkan supaya tidak bertindih pada skrin kecil.",
     "Penambahbaikan dalaman. Semua fungsi lain sama."
   ],
   "history": [
+    {
+      "version": "1.2.11",
+      "date": "2026-12-01",
+      "size": 3201983,
+      "title": "Paparan warna-warni dan nama profil kini jelas",
+      "items": [
+        "Baharu: kad profil kini berwarna-warni dengan label jenis (WS, gRPC, TLS, Reality) berlainan warna, dan nama profil dipaparkan penuh (sehingga 3 baris) tanpa tersorok.",
+        "Baharu: butang sambung kini bergerak dengan warna pelangi bila VLESS Pro diaktifkan, lengkap dengan cincin warna berputar dan cahaya lembut.",
+        "Baharu: tajuk dan butang tambah profil menggunakan gradien warna yang bergerak perlahan.",
+        "Penambahbaikan dalaman. Semua fungsi lain sama."
+      ]
+    },
     {
       "version": "1.2.10",
       "date": "2026-11-30",
