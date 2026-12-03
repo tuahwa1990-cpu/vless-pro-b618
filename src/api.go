@@ -161,6 +161,9 @@ func serve() {
 	mux.HandleFunc("/api/ip", func(w http.ResponseWriter, r *http.Request) {
 		jr(w, probeIP(r.URL.Query().Get("force") == "1"))
 	})
+	mux.HandleFunc("/api/uji", func(w http.ResponseWriter, r *http.Request) {
+		jr(w, ujiSambungan(r.URL.Query().Get("via")))
+	})
 	mux.HandleFunc("/api/overview", func(w http.ResponseWriter, r *http.Request) {
 		tot, free := meminfo()
 		ifn := wanIface()

@@ -1,19 +1,31 @@
 {
-  "version": "1.2.13",
-  "date": "2026-12-03",
-  "size": 3199485,
-  "title": "Pembetulan: nod VLESS dan nod SSH susah/gagal sambung",
+  "version": "1.2.14",
+  "date": "2026-12-04",
+  "size": 3205444,
+  "title": "Uji sambungan melalui VLESS atau data SIM asal",
   "items": [
-    "Punca dijumpai: pada sesetengah unit dan sesetengah nod, sambungan cuba guna IPv6 walaupun rangkaian modem tiada laluan IPv6 langsung — kini dipaksa guna IPv4 untuk sambungan terus ke nod (VLESS/VMess) dan juga terowong SSH, supaya sambungan sentiasa berjaya guna IPv4.",
-    "Pembetulan tambahan: nod VLESS/VMess yang guna TLS (tanpa 'Allow Insecure') kini turut guna bundle sijil keselamatan (CA) terbina-dalam sebagai sandaran — mengelakkan sambungan gagal dengan ralat sijil pada unit yang bundle sijil sistemnya tidak lengkap.",
-    "Meliputi semua edisi modem VLESS Pro (B618, AW1000, AW1000 Ultra).",
+    "Baharu: butang Uji Sambungan pada skrin Utama. Pilih Melalui VLESS, Data SIM asal atau kedua-duanya untuk melihat kependaman, kehilangan paket, kelajuan muat turun dan IP awam.",
+    "Dengan ini anda boleh melihat sendiri sama ada masalah datang daripada node VLESS atau daripada SIM dan liputan anda.",
+    "Ciri yang sama juga ada dalam apl VLESS Pro pada skrin Utama.",
     "Penambahbaikan dalaman. Semua fungsi lain sama."
   ],
   "history": [
     {
+      "version": "1.2.13",
+      "date": "2026-12-03",
+      "size": 3205444,
+      "title": "Pembetulan: nod VLESS dan nod SSH susah/gagal sambung",
+      "items": [
+        "Punca dijumpai: pada sesetengah unit dan sesetengah nod, sambungan cuba guna IPv6 walaupun rangkaian modem tiada laluan IPv6 langsung — kini dipaksa guna IPv4 untuk sambungan terus ke nod (VLESS/VMess) dan juga terowong SSH, supaya sambungan sentiasa berjaya guna IPv4.",
+        "Pembetulan tambahan: nod VLESS/VMess yang guna TLS (tanpa 'Allow Insecure') kini turut guna bundle sijil keselamatan (CA) terbina-dalam sebagai sandaran — mengelakkan sambungan gagal dengan ralat sijil pada unit yang bundle sijil sistemnya tidak lengkap.",
+        "Meliputi semua edisi modem VLESS Pro (B618, AW1000, AW1000 Ultra).",
+        "Penambahbaikan dalaman. Semua fungsi lain sama."
+      ]
+    },
+    {
       "version": "1.2.12",
       "date": "2026-12-03",
-      "size": 3199485,
+      "size": 3205444,
       "title": "Paparan lebih padat dalam NetWrt dan skrin kecil",
       "items": [
         "Pembetulan: nama profil dan tajuk tidak lagi terlalu besar pada skrin telefon atau bila dibuka dalam panel NetWrt, jadi lebih banyak profil muat pada satu skrin.",
@@ -25,7 +37,7 @@
     {
       "version": "1.2.11",
       "date": "2026-12-01",
-      "size": 3199485,
+      "size": 3205444,
       "title": "Paparan warna-warni dan nama profil kini jelas",
       "items": [
         "Baharu: kad profil kini berwarna-warni dengan label jenis (WS, gRPC, TLS, Reality) berlainan warna, dan nama profil dipaparkan penuh (sehingga 3 baris) tanpa tersorok.",
