@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-const version = "1.2.16"
+const version = "1.2.17"
 
 // edisiNama ditanam semasa binaan: -ldflags "-X 'main.edisiNama=armv7 (B618-65D)'". Kosong = papar seni bina sahaja.
 var edisiNama = ""

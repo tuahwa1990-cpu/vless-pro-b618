@@ -1,8 +1,6 @@
-diff --git a/src/adblock.go b/src/adblock.go
-index 1ab643f..a4dbb87 100644
 --- a/src/adblock.go
 +++ b/src/adblock.go
-@@ -645,6 +645,10 @@ func adRules(want bool) { adRules2(want, false) }
+@@ -701,6 +701,10 @@
  
  // adRules2: v6 = peraturan ip6tables (best-effort; abaikan jika kernel tidak menyokong).
  func adRules2(want, v6 bool) {
@@ -13,47 +11,9 @@ index 1ab643f..a4dbb87 100644
  	ipt := "iptables"
  	if v6 {
  		ipt = "ip6tables"
-@@ -695,8 +699,16 @@ func adHealthy() bool {
- 
- func memTotalMB() uint64 { t, _ := meminfo(); return t / 1024 }
- 
-+// adRAMok: sekat iklan perlukan 512 MB RAM; peranti nft sahaja (G630V, ±420 MB, RAM luas) cukup dengan 384 MB.
-+func adRAMok() bool {
-+	if useNft() {
-+		return memTotalMB() >= 384
-+	}
-+	return memTotalMB() >= 512
-+}
-+
- func adWant() bool {
--	return loadAd().On && !locked(readLic()) && memTotalMB() >= 512 &&
-+	return loadAd().On && !locked(readLic()) && adRAMok() &&
- 		readStr(home+"/etc/mode", "xlite") == "vless" && vlessUp()
- }
- 
-@@ -764,7 +776,7 @@ func regAd(mux *http.ServeMux, act func(string, func(*http.Request) (string, boo
- 				jr(w, map[string]any{"ok": false, "msg": "Data tidak sah"})
- 				return
- 			}
--			if c.On && memTotalMB() < 512 {
-+			if c.On && !adRAMok() {
- 				jr(w, map[string]any{"ok": false, "msg": "RAM peranti tidak mencukupi untuk sekat iklan"})
- 				return
- 			}
-@@ -835,7 +847,7 @@ func regAd(mux *http.ServeMux, act func(string, func(*http.Request) (string, boo
- 		adUp.Lock()
- 		run, msg := adUp.run, adUp.msg
- 		adUp.Unlock()
--		jr(w, map[string]any{"cfg": loadAd(), "active": adActive(), "ram": memTotalMB() >= 512, "total": total,
-+		jr(w, map[string]any{"cfg": loadAd(), "active": adActive(), "ram": adRAMok(), "total": total,
- 			"lists": lists, "run": run, "msg": msg, "stats": st,
- 			"mode": readStr(home+"/etc/mode", "xlite") == "vless" && vlessUp()})
- 	})
-diff --git a/src/feat.go b/src/feat.go
-index 9fad5de..de6f767 100644
 --- a/src/feat.go
 +++ b/src/feat.go
-@@ -491,7 +491,12 @@ func quotaBlock(on bool) {
+@@ -498,7 +498,12 @@
  	}
  	if on {
  		dev := wanIface()
@@ -67,7 +27,7 @@ index 9fad5de..de6f767 100644
  			return
  		}
  		_, _ = run2("iptables", "-N", "VPQUOTA")
-@@ -505,6 +510,11 @@ func quotaBlock(on bool) {
+@@ -512,6 +517,11 @@
  		qIface = dev
  		return
  	}
@@ -79,11 +39,9 @@ index 9fad5de..de6f767 100644
  	for _, ch := range []string{"FORWARD", "OUTPUT"} {
  		for k := 0; k < 3; k++ {
  			if _, err := run2("iptables", "-D", ch, "-o", qIface, "-j", "VPQUOTA"); err != nil {
-diff --git a/src/upd.go b/src/upd.go
-index 5226b4e..a5bac3c 100644
 --- a/src/upd.go
 +++ b/src/upd.go
-@@ -131,8 +131,32 @@ func sums(b []byte) map[string]string {
+@@ -124,8 +124,32 @@
  	return m
  }
  

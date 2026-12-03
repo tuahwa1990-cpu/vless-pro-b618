@@ -26,14 +26,17 @@ func ujiClient(via string, t time.Duration) *http.Client {
 func ujiSambungan(via string, cepat bool) map[string]any {
 	res := map[string]any{"ok": false, "via": via}
 	if via != "vless" && via != "sim" {
+		res["kod"] = "salah"
 		res["msg"] = "Mod ujian tidak sah"
 		return res
 	}
 	if via == "vless" && !vlessUp() {
+		res["kod"] = "off"
 		res["msg"] = "VLESS tidak aktif. Sambung dahulu."
 		return res
 	}
 	if !atomic.CompareAndSwapInt32(&ujiBerjalan, 0, 1) {
+		res["kod"] = "sibuk"
 		res["msg"] = "Ujian lain sedang berjalan"
 		return res
 	}
@@ -60,6 +63,7 @@ func ujiSambungan(via string, cepat bool) map[string]any {
 	res["got"] = len(ms)
 	res["loss"] = (hantar - len(ms)) * 100 / hantar
 	if len(ms) == 0 {
+		res["kod"] = "tiada"
 		if via == "vless" {
 			res["msg"] = "Tiada jawapan melalui VLESS. Node mungkin tidak berfungsi."
 		} else {
@@ -73,6 +77,7 @@ func ujiSambungan(via string, cepat bool) map[string]any {
 		sum += v
 	}
 	res["ok"] = true
+	res["kod"] = "ok"
 	res["min"], res["max"], res["ms"] = ms[0], ms[len(ms)-1], sum/len(ms)
 
 	if r, err := ujiClient(via, 5*time.Second).Get("http://ip-api.com/json/?fields=status,query,country,countryCode,isp"); err == nil {

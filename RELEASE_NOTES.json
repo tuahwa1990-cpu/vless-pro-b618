@@ -1,13 +1,25 @@
 {
-  "version": "1.2.16",
+  "version": "1.2.17",
   "date": "2026-12-04",
   "size": 0,
-  "title": "Dari mana internet saya tidak lagi tersangkut",
+  "title": "Uji Sambungan beri kesimpulan dan cadangan tindakan",
   "items": [
-    "Dibaiki: semakan Dari mana internet saya? tersangkut lama pada Sedang menguji. Kini ia cuba beberapa perkhidmatan dan berhenti selepas 5 saat dengan keputusan yang jelas.",
+    "Dari mana internet saya? kini memberi kesimpulan yang jelas: internet melalui VLESS, melalui data SIM, VLESS tidak aktif, node bermasalah, atau SIM tiada internet.",
+    "Setiap keputusan gagal kini disertakan cadangan tindakan, contohnya tekan Sambung, tukar profil atau semak pakej data SIM.",
+    "Semakan IP peranti tidak lagi tersangkut dan berhenti selepas 5 saat.",
     "Penambahbaikan dalaman. Semua fungsi lain sama."
   ],
   "history": [
+    {
+      "version": "1.2.16",
+      "date": "2026-12-04",
+      "size": 0,
+      "title": "Dari mana internet saya tidak lagi tersangkut",
+      "items": [
+        "Dibaiki: semakan Dari mana internet saya? tersangkut lama pada Sedang menguji. Kini ia cuba beberapa perkhidmatan dan berhenti selepas 5 saat dengan keputusan yang jelas.",
+        "Penambahbaikan dalaman. Semua fungsi lain sama."
+      ]
+    },
     {
       "version": "1.2.15",
       "date": "2026-12-04",

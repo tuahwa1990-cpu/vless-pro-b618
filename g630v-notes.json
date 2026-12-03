@@ -1,12 +1,353 @@
 {
-  "version": "1.1.84",
-  "date": "2026-11-19",
-  "size": 3265162,
-  "title": "Penambahbaikan dalaman",
+  "version": "1.2.17",
+  "date": "2026-12-04",
+  "size": 3364115,
+  "title": "Uji Sambungan beri kesimpulan dan cadangan tindakan",
   "items": [
-    "Penambahbaikan dalaman."
+    "Dari mana internet saya? kini memberi kesimpulan yang jelas: internet melalui VLESS, melalui data SIM, VLESS tidak aktif, node bermasalah, atau SIM tiada internet.",
+    "Setiap keputusan gagal kini disertakan cadangan tindakan, contohnya tekan Sambung, tukar profil atau semak pakej data SIM.",
+    "Semakan IP peranti tidak lagi tersangkut dan berhenti selepas 5 saat.",
+    "Penambahbaikan dalaman. Semua fungsi lain sama."
   ],
   "history": [
+    {
+      "version": "1.2.16",
+      "date": "2026-12-04",
+      "size": 3364115,
+      "title": "Dari mana internet saya tidak lagi tersangkut",
+      "items": [
+        "Dibaiki: semakan Dari mana internet saya? tersangkut lama pada Sedang menguji. Kini ia cuba beberapa perkhidmatan dan berhenti selepas 5 saat dengan keputusan yang jelas.",
+        "Penambahbaikan dalaman. Semua fungsi lain sama."
+      ]
+    },
+    {
+      "version": "1.2.15",
+      "date": "2026-12-04",
+      "size": 3364115,
+      "title": "Uji Sambungan tunjuk sama ada internet melalui VLESS atau data SIM",
+      "items": [
+        "Baharu: butang Dari mana internet saya? pada Uji Sambungan. Ia membandingkan IP peranti anda dengan IP melalui VLESS dan IP melalui data SIM, lalu memberitahu internet anda sedang melalui node VLESS atau data SIM asal.",
+        "Pilihan Kedua-duanya kini turut menunjukkan sumber internet selepas keputusan kedua-dua ujian.",
+        "Penambahbaikan dalaman. Semua fungsi lain sama."
+      ]
+    },
+    {
+      "version": "1.2.14",
+      "date": "2026-12-04",
+      "size": 3364115,
+      "title": "Uji sambungan melalui VLESS atau data SIM asal",
+      "items": [
+        "Baharu: butang Uji Sambungan pada skrin Utama. Pilih Melalui VLESS, Data SIM asal atau kedua-duanya untuk melihat kependaman, kehilangan paket, kelajuan muat turun dan IP awam.",
+        "Dengan ini anda boleh melihat sendiri sama ada masalah datang daripada node VLESS atau daripada SIM dan liputan anda.",
+        "Ciri yang sama juga ada dalam apl VLESS Pro pada skrin Utama.",
+        "Penambahbaikan dalaman. Semua fungsi lain sama."
+      ]
+    },
+    {
+      "version": "1.2.13",
+      "date": "2026-12-03",
+      "size": 3364115,
+      "title": "Pembetulan: nod VLESS dan nod SSH susah/gagal sambung",
+      "items": [
+        "Punca dijumpai: pada sesetengah unit dan sesetengah nod, sambungan cuba guna IPv6 walaupun rangkaian modem tiada laluan IPv6 langsung — kini dipaksa guna IPv4 untuk sambungan terus ke nod (VLESS/VMess) dan juga terowong SSH, supaya sambungan sentiasa berjaya guna IPv4.",
+        "Pembetulan tambahan: nod VLESS/VMess yang guna TLS (tanpa 'Allow Insecure') kini turut guna bundle sijil keselamatan (CA) terbina-dalam sebagai sandaran — mengelakkan sambungan gagal dengan ralat sijil pada unit yang bundle sijil sistemnya tidak lengkap.",
+        "Meliputi semua edisi modem VLESS Pro (B618, AW1000, AW1000 Ultra).",
+        "Penambahbaikan dalaman. Semua fungsi lain sama."
+      ]
+    },
+    {
+      "version": "1.2.12",
+      "date": "2026-12-03",
+      "size": 3364115,
+      "title": "Paparan lebih padat dalam NetWrt dan skrin kecil",
+      "items": [
+        "Pembetulan: nama profil dan tajuk tidak lagi terlalu besar pada skrin telefon atau bila dibuka dalam panel NetWrt, jadi lebih banyak profil muat pada satu skrin.",
+        "Pembetulan: butang tambah (+) tidak lagi menutup butang edit dan padam pada profil terakhir. Senarai boleh digulung melepasinya.",
+        "Pembetulan: bar tajuk, kad dan butang dikecilkan supaya tidak bertindih pada skrin kecil.",
+        "Penambahbaikan dalaman. Semua fungsi lain sama."
+      ]
+    },
+    {
+      "version": "1.2.11",
+      "date": "2026-12-01",
+      "size": 3364115,
+      "title": "Paparan warna-warni dan nama profil kini jelas",
+      "items": [
+        "Baharu: kad profil kini berwarna-warni dengan label jenis (WS, gRPC, TLS, Reality) berlainan warna, dan nama profil dipaparkan penuh (sehingga 3 baris) tanpa tersorok.",
+        "Baharu: butang sambung kini bergerak dengan warna pelangi bila VLESS Pro diaktifkan, lengkap dengan cincin warna berputar dan cahaya lembut.",
+        "Baharu: tajuk dan butang tambah profil menggunakan gradien warna yang bergerak perlahan.",
+        "Penambahbaikan dalaman. Semua fungsi lain sama."
+      ]
+    },
+    {
+      "version": "1.2.10",
+      "date": "2026-11-30",
+      "title": "Sekat Iklan: kaunter berfungsi pada AW1000 dan pembetulan senarai pendua",
+      "items": [
+        "Pembetulan: pada modem berasaskan OpenWrt seperti AW1000, kaunter Sekat Iklan (soalan DNS dan disekat) kini berfungsi dan menunjukkan angka sebenar. Sebelum ini ia kekal 0 walaupun iklan sedang disekat.",
+        "Pembetulan: senarai iklan tidak lagi didaftarkan berulang kali dalam dnsmasq setiap kali senarai dikemas kini. Pendua lama dibuang secara automatik.",
+        "Penambahbaikan dalaman. Semua fungsi lain sama."
+      ]
+    },
+    {
+      "version": "1.2.09",
+      "date": "2026-11-28",
+      "title": "Pembetulan lanjut: muat turun senarai Sekat Iklan (sijil keselamatan)",
+      "items": [
+        "Punca sebenar dijumpai dan dibetulkan: pada sesetengah unit, muat turun gagal bukan kerana rangkaian tetapi kerana peranti tiada bundle sijil keselamatan (CA) yang lengkap — kini guna bundle terbina-dalam sebagai sandaran supaya sambungan HTTPS keluar sentiasa berjaya disahkan.",
+        "Pembetulan ini dikenakan bersama pembetulan IPv4 (v1.2.08) pada semua semakan dalam talian (Sekat Iklan, geoip/geosite, kemas kini, langganan, notifikasi, IP WAN).",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.2.08",
+      "date": "2026-11-27",
+      "title": "Pembetulan: muat turun senarai Sekat Iklan gagal pada sesetengah modem",
+      "items": [
+        "Pembetulan: Kemas Kini Senarai (Sekat Iklan) gagal senyap pada sesetengah unit kerana modem cuba sambung menggunakan IPv6 walaupun rangkaian modem itu tiada laluan IPv6 — kini dipaksa guna IPv4 supaya muat turun sentiasa berjaya.",
+        "Pembetulan yang sama turut dikenakan pada semua semakan dalam talian lain (kemas kini, langganan, IP WAN, dll.) supaya tidak terjejas isu serupa.",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.2.07",
+      "date": "2026-11-27",
+      "title": "Sekat Iklan: tutup laluan pintas DNS pihak ketiga (DoH/DoT)",
+      "items": [
+        "Pilihan baharu dalam Sekat Iklan: 'Sekat DNS-over-HTTPS/TLS (DoH/DoT)' — paksa semua peranti guna DNS modem sahaja.",
+        "Mengatasi had sedia ada di mana peranti yang menetapkan DNS sendiri (cth Chrome 'Secure DNS', Firefox) boleh mengelak penapisan iklan.",
+        "Pilihan, dimatikan secara lalai. Tiada kesan pada peranti yang guna DNS modem seperti biasa."
+      ]
+    },
+    {
+      "version": "1.2.06",
+      "date": "2026-11-27",
+      "title": "Sekat Iklan kini disokong pada peranti RAM rendah (contoh B618)",
+      "items": [
+        "Tambah senarai 'Hagezi Light' (ringan) untuk peranti dengan RAM terhad, supaya Sekat Iklan boleh diaktifkan dengan selamat tanpa risiko peranti terlalu sesak memori.",
+        "Peranti RAM rendah kini akan nampak amaran yang lebih jelas dan hanya dibenarkan guna senarai ringan ini.",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.2.05",
+      "date": "2026-11-27",
+      "title": "Sekat Iklan kini benar-benar berfungsi pada semua peranti",
+      "items": [
+        "Betulkan Sekat Iklan supaya benar-benar menyekat pada peranti yang tidak menyokong pengalihan rangkaian tertentu — sebelum ini suis kelihatan aktif tetapi tiada domain disekat pada sesetengah unit.",
+        "Tiada tetapan perlu ditukar — pembetulan berjalan automatik selepas kemas kini.",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.2.04",
+      "date": "2026-11-27",
+      "title": "Sekat Iklan lebih berkesan",
+      "items": [
+        "Tambah senarai 'Hagezi Pro' pada Sekat Iklan — senarai paling agresif, meliputi lebih banyak domain iklan, penjejak dan junk berbanding senarai sedia ada.",
+        "Senarai baharu ini dihidupkan automatik untuk pemasangan baharu. Pengguna sedia ada boleh hidupkannya sendiri di Sekat Iklan > Senarai.",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.2.03",
+      "date": "2026-11-27",
+      "title": "Sekat Iklan kini berfungsi berasingan",
+      "items": [
+        "Sekat Iklan kini boleh dihidupkan terus tanpa perlu sambungkan VLESS, VMess atau SSH — berfungsi serta-merta selepas suis dihidupkan.",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.2.02",
+      "date": "2026-11-27",
+      "title": "Nilai TTL tersendiri (AW1000)",
+      "items": [
+        "Mod TTL/NSS (AW1000) kini ada medan nilai TTL tersendiri — boleh tetapkan sebarang nombor 1-255, bukan sekadar lalai 64.",
+        "Nilai dikenakan pada semua trafik serta-merta, berasingan daripada togol mod NSS/VPN sedia ada.",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.2.01",
+      "date": "2026-11-26",
+      "title": "Isyarat Semasa kini sekelip mata (AW1000 Ultra)",
+      "items": [
+        "Baca terus daripada binari modem (bukan skrip yang ambil ~2 saat kumpul maklumat lain yang tak berkaitan) — bacaan isyarat sekarang siap dalam masa kurang 1 saat.",
+        "Dikemas kini setiap saat (dahulu 2 saat) untuk pantau paling responsif semasa gerakkan modem.",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.2.00",
+      "date": "2026-11-26",
+      "title": "Isyarat Semasa kini betul-betul masa nyata",
+      "items": [
+        "Betulkan isu Isyarat Semasa (AW1000 Ultra) yang nampak lambat/beku — kini baca terus daripada modem setiap kali, bukan simpanan lama 2 minit, jadi sesuai dipantau sambil gerakkan modem cari lokasi terbaik.",
+        "Dikemas kini setiap 2 saat (dahulu 5 saat) untuk paparan lebih responsif.",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.1.99",
+      "date": "2026-11-26",
+      "title": "Paparan isyarat kini gaya gauge bulat",
+      "items": [
+        "Isyarat Semasa (dalam Kunci Band dan skrin Isyarat & Sel) kini dipaparkan sebagai gauge bulat berwarna, lebih mudah dibaca sekali pandang.",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.1.98",
+      "date": "2026-11-26",
+      "title": "Kunci Band kini papar Isyarat Semasa terus",
+      "items": [
+        "Skrin Kunci Band kini turut papar Isyarat Semasa (RSRP/SINR/RSRQ/Jalur), dikemas kini setiap 5 saat — mudah pantau kesan kunci band tanpa tukar skrin.",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.1.97",
+      "date": "2026-11-26",
+      "title": "Isyarat & Sel dan Mod TTL kini disokong pada AW1000 Ultra juga",
+      "items": [
+        "Isyarat & Sel (Feature Plus): kini turut berfungsi pada unit AW1000 Ultra.",
+        "Mod TTL (Feature Plus): kini turut berfungsi pada unit AW1000 Ultra — tetapkan nilai TTL IPv4 sendiri (lalai 64) untuk elak pengesanan perkongsian data/hotspot oleh telco.",
+        "Tukar SIM: tidak berkenaan pada AW1000 Ultra (hardware SIM tunggal).",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.1.96",
+      "date": "2026-11-26",
+      "title": "Ciri baharu: Isyarat & Sel, Mod TTL/NSS, Tukar SIM",
+      "items": [
+        "Isyarat & Sel (Feature Plus): lihat kekuatan isyarat (RSRP/RSRQ/SINR/RSSI) masa nyata, dikemas kini setiap 5 saat.",
+        "Mod TTL/NSS (Feature Plus): tukar antara mod pantas (NSS) dan mod elak pengesanan perkongsian data/hotspot (VPN/TTL).",
+        "Tukar SIM (Feature Plus): tukar antara slot SIM 1 dan SIM 2 pada unit dual-SIM.",
+        "Ciri-ciri ini buat masa ini hanya tersedia pada unit AW1000 yang guna modem USB (qmodem/Quectel).",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.1.95",
+      "date": "2026-11-26",
+      "title": "Ciri baharu: Notifikasi Telegram + Jadual Kunci Band",
+      "items": [
+        "Notifikasi Telegram (Feature Plus): hantar amaran terus ke Telegram bila kuota data hampir/habis atau WAN putus/pulih.",
+        "Jadual Kunci Band (Feature Plus): tukar kunci band secara automatik mengikut masa (cth kunci band tertentu waktu malam, buka automatik waktu siang).",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.1.94",
+      "date": "2026-11-26",
+      "title": "Kunci Band kini disokong pada AW1000 (modem Quectel/qmodem)",
+      "items": [
+        "Kunci Band kini berfungsi juga pada unit AW1000 yang guna modem USB sebenar (cth Quectel RG500Q, pakej qmodem) — sebelum ini dilaporkan \"tidak disokong\" pada sesetengah unit.",
+        "Tiada perubahan pada cara guna — skrin Kunci Band pada web dan apl sama seperti sebelum ini, cuma kini dikesan dan disokong pada lebih banyak unit AW1000.",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.1.93",
+      "date": "2026-11-24",
+      "title": "Ciri baharu: Kunci Band (AW1000 dan AW1000 Ultra)",
+      "items": [
+        "Ciri baharu Kunci Band (Feature Plus): kunci rangkaian pada band 5G, 4G atau 3G tertentu, ikut band yang disokong modem anda sendiri.",
+        "Buka Kunci (Automatik) tersedia untuk kembali kepada pemilihan band automatik bila-bila masa.",
+        "Ciri ini tersedia pada AW1000 dan AW1000 Ultra sahaja buat masa ini.",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.1.92",
+      "date": "2026-11-24",
+      "title": "Pembetulan: sambungan SSH (proksi + payload berbahagian)",
+      "items": [
+        "Pembetulan: nod SSH yang guna proksi depan dan payload berbahagian ([split]) kadang gagal sambung dengan ralat dalaman — kini dibaiki.",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.1.91",
+      "date": "2026-11-24",
+      "title": "Sokongan protokol VMess",
+      "items": [
+        "Kini boleh tambah nod VMess (pautan vmess://), bukan VLESS sahaja — melalui tambah profil, import tampal atau langganan (subscription).",
+        "Statistik penggunaan data mengikut setiap profil, untuk sokongan apl akan datang.",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.1.90",
+      "date": "2026-11-21",
+      "title": "Sokongan padanan nod-langganan",
+      "items": [
+        "Data tambahan supaya apl boleh tunjukkan nod mana dalam setiap langganan (subscription) yang diimport.",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.1.89",
+      "date": "2026-11-20",
+      "title": "Enjin Xray sendiri",
+      "items": [
+        "VLESS Pro kini memasang enjin Xray sendiri secara automatik apabila modem bersambung ke internet, jadi ia berfungsi dengan baik walaupun modem tiada VPN asal.",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.1.88",
+      "date": "2026-11-20",
+      "title": "Pembetulan untuk AW1000 dan AW1000 Ultra",
+      "items": [
+        "Pembetulan pemasangan dan kemas kini pada AW1000 dan AW1000 Ultra supaya berjalan seperti biasa.",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.1.87",
+      "date": "2026-11-20",
+      "title": "Pilihan antara muka dan ketepatan masa",
+      "items": [
+        "Pilihan baharu: guna apl VLESS Pro sahaja atau apl bersama Chrome. Antara muka web boleh dimatikan dari apl (Lagi > Tetapan) dan VLESS Pro terus berfungsi seperti biasa.",
+        "Tarikh dan masa dalam VLESS Pro kini mengikut waktu Malaysia, jadi tempoh percubaan dan tarikh tamat tepat pada tengah malam waktu Malaysia.",
+        "Status dikemas kini setiap jam supaya paparan sentiasa terkini.",
+        "Istilah dalam paparan diseragamkan: sambungan lama kini dipanggil \"VPN asal\".",
+        "Penambahbaikan dalaman. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.1.86",
+      "date": "2026-11-19",
+      "title": "Rupa apl yang lebih ketara",
+      "items": [
+        "Dalam apl VLESS Pro (Android), rupa kini jelas berbeza daripada pelayar: tema Aurora dengan latar bergerak lembut, cincin sambungan berputar, ucapan di skrin Utama dan butang kuasa di tengah menu bawah.",
+        "Tema dalam apl kini tidak lagi terkunci pada tema lama; pilihan tema anda masih dihormati.",
+        "Pelayar kekal dengan rupa asal. Semua fungsi sama."
+      ]
+    },
+    {
+      "version": "1.1.85",
+      "date": "2026-11-19",
+      "title": "Antara muka baharu yang lebih moden",
+      "items": [
+        "Menu bawah kini 4 tab: Utama, Profil, Statistik dan Lagi.",
+        "Halaman Lagi baharu mengumpulkan Feature Plus, Penghalaan, Log, Tetapan, Sistem, Kemas kini, Tema, Bahasa dan Perihal dalam kad yang mudah disentuh.",
+        "Dalam apl VLESS Pro (Android), rupa tersendiri: tema Aurora, butang kuasa besar di tengah menu bawah, dan chip ringkas untuk lesen, mod dan nod. Pelayar tetap dengan rupa asal.",
+        "Rupa lebih moden: butang sambung bergradien dan bercahaya, kad berlapis, menu bawah terapung dan peralihan halaman yang lembut.",
+        "Semua fungsi sedia ada dikekalkan."
+      ]
+    },
+    {
+      "version": "1.1.84",
+      "date": "2026-11-19",
+      "title": "Penambahbaikan dalaman",
+      "items": [
+        "Penambahbaikan dalaman."
+      ]
+    },
     {
       "version": "1.1.83",
       "date": "2026-11-19",
