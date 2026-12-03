@@ -148,7 +148,12 @@ func sshDialRaw(p *Parsed) (net.Conn, error) {
 	if c.Proxy != "" {
 		target = c.Proxy
 	}
-	conn, err := net.DialTimeout("tcp", target, 15*time.Second)
+	// "tcp4" dipaksa (bukan "tcp" dwi-tindanan): pada sesetengah modem (cth. B618), nod yang
+	// punyai rekod DNS AAAA (IPv6) gagal serta-merta ("Network is unreachable") kerana tiada
+	// laluan WAN IPv6 langsung, dan util jatuh balik ke IPv4 tidak berlaku dengan baik pada
+	// firmware/kernel peranti ini — sama seperti punca muat turun Sekat Iklan gagal (lihat
+	// netutil.go). Paksa IPv4 terus di sini mengelakkan masalah itu untuk nod SSH.
+	conn, err := net.DialTimeout("tcp4", target, 15*time.Second)
 	if err != nil {
 		return nil, err
 	}

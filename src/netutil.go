@@ -6,6 +6,7 @@ import (
 	"crypto/x509"
 	"net"
 	"net/http"
+	"os"
 	"time"
 )
 
@@ -50,4 +51,23 @@ func netTransport() *http.Transport {
 // netClient: http.Client kongsi, sedia pakai, untuk permintaan HTTP(S) keluar.
 func netClient(timeout time.Duration) *http.Client {
 	return &http.Client{Timeout: timeout, Transport: netTransport()}
+}
+
+// caFile: lokasi bundle CA terbina-dalam (caPEM) ditulis ke cakera, supaya Xray (binari
+// berasingan, bukan kod Go kita) boleh dirujuk kepadanya sebagai root CA tambahan — bukan
+// hanya kod Go sendiri. Sama punca dengan netTLSPool di atas: sesetengah firmware peranti
+// ini (cth. B618) tiada bundle root CA sistem yang lengkap/terkini, jadi sambungan VLESS/
+// VMess+TLS ke nod pelanggan boleh gagal dengan "certificate signed by unknown authority"
+// walaupun sijil pelayan nod itu sah dan diterbitkan oleh CA awam yang lazim (cth Let's
+// Encrypt), sama seperti muat turun Sekat Iklan gagal sebelum ini.
+func caFile() string {
+	p := home + "/etc/cacert.pem"
+	if st, err := os.Stat(p); err == nil && st.Size() == int64(len(caPEM)) {
+		return p // sudah ada & saiz sepadan — elak tulis semula setiap kali genConfig()
+	}
+	_ = os.MkdirAll(home+"/etc", 0755)
+	if err := os.WriteFile(p, caPEM, 0644); err != nil {
+		return "" // gagal tulis — Xray kembali guna bundle sistem sahaja (seperti sebelum ini)
+	}
+	return p
 }

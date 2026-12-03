@@ -90,7 +90,13 @@ func proxyOut(p *Parsed, tag string) map[string]any {
 			user["flow"] = p.Flow
 		}
 	}
-	ss := map[string]any{"network": p.Net, "sockopt": map[string]any{"mark": 254}}
+	// domainStrategy: "UseIPv4" paksa Xray selesaikan & sambung ke hos nod (VLESS/VMess) guna
+	// IPv4 sahaja. Sesetengah modem (cth. B618) beri alamat IPv6 (AAAA) yang sah melalui DNS
+	// untuk hos nod tetapi sebenarnya tiada laluan WAN IPv6 langsung — percubaan sambung
+	// IPv6 gagal serta-merta dan tidak jatuh balik dengan baik ke IPv4 pada peranti ini (sama
+	// punca dengan pembetulan muat turun Sekat Iklan, lihat netutil.go), menyebabkan sambungan
+	// ke nod gagal walaupun IPv4 berfungsi sepenuhnya.
+	ss := map[string]any{"network": p.Net, "sockopt": map[string]any{"mark": 254, "domainStrategy": "UseIPv4"}}
 	sec := p.Sec
 	if sec == "" {
 		sec = "none"
@@ -115,6 +121,11 @@ func proxyOut(p *Parsed, tag string) map[string]any {
 		}
 		if p.Insecure {
 			t["allowInsecure"] = true
+		} else if cf := caFile(); cf != "" {
+			// Bundle CA tambahan (lihat caFile() dalam netutil.go) supaya Xray tetap boleh sahkan
+			// sijil TLS sah nod (cth. Let's Encrypt) pada peranti yang bundle root CA sistemnya
+			// tidak lengkap/terkini — tanpa guna allowInsecure (yang lemahkan keselamatan).
+			t["certificates"] = []any{map[string]any{"usage": "verify", "certificateFile": cf}}
 		}
 		ss["tlsSettings"] = t
 	case "reality":
@@ -179,7 +190,7 @@ func buildConfig(ps []*Parsed, direct []string) map[string]any {
 	}
 	outs = append(outs,
 		map[string]any{"tag": "direct", "protocol": "freedom",
-			"streamSettings": map[string]any{"sockopt": map[string]any{"mark": 254}}},
+			"streamSettings": map[string]any{"sockopt": map[string]any{"mark": 254, "domainStrategy": "UseIPv4"}}},
 		map[string]any{"tag": "block", "protocol": "blackhole"})
 	rule := func(m map[string]any) map[string]any {
 		m["type"] = "field"
