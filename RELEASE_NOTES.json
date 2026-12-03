@@ -1,14 +1,24 @@
 {
-  "version": "1.2.15",
+  "version": "1.2.16",
   "date": "2026-12-04",
   "size": 0,
-  "title": "Uji Sambungan tunjuk sama ada internet melalui VLESS atau data SIM",
+  "title": "Dari mana internet saya tidak lagi tersangkut",
   "items": [
-    "Baharu: butang Dari mana internet saya? pada Uji Sambungan. Ia membandingkan IP peranti anda dengan IP melalui VLESS dan IP melalui data SIM, lalu memberitahu internet anda sedang melalui node VLESS atau data SIM asal.",
-    "Pilihan Kedua-duanya kini turut menunjukkan sumber internet selepas keputusan kedua-dua ujian.",
+    "Dibaiki: semakan Dari mana internet saya? tersangkut lama pada Sedang menguji. Kini ia cuba beberapa perkhidmatan dan berhenti selepas 5 saat dengan keputusan yang jelas.",
     "Penambahbaikan dalaman. Semua fungsi lain sama."
   ],
   "history": [
+    {
+      "version": "1.2.15",
+      "date": "2026-12-04",
+      "size": 0,
+      "title": "Uji Sambungan tunjuk sama ada internet melalui VLESS atau data SIM",
+      "items": [
+        "Baharu: butang Dari mana internet saya? pada Uji Sambungan. Ia membandingkan IP peranti anda dengan IP melalui VLESS dan IP melalui data SIM, lalu memberitahu internet anda sedang melalui node VLESS atau data SIM asal.",
+        "Pilihan Kedua-duanya kini turut menunjukkan sumber internet selepas keputusan kedua-dua ujian.",
+        "Penambahbaikan dalaman. Semua fungsi lain sama."
+      ]
+    },
     {
       "version": "1.2.14",
       "date": "2026-12-04",

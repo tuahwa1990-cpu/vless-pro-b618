@@ -509,7 +509,10 @@ function ujiHtml(via,r){var h=ujiHdr(via);
  var rows=[['Kependaman',r.ms+' ms ('+r.min+'-'+r.max+')'],['Kehilangan',r.loss+'%']];
  if(r.kbps)rows.push(['Kelajuan',ujiFmt(r.kbps)]);if(r.ip)rows.push(['IP awam',esc(r.ip)]);if(r.country)rows.push(['Negara',esc(r.country)+' '+esc(r.cc||'')]);if(r.isp)rows.push(['ISP',esc(r.isp)]);
  return h+'<span class="uv '+v[1]+'">'+v[0]+'</span></div>'+rows.map(function(x){return '<div class="ur2"><span class="mu">'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join('')}
-function ujiIpSaya(){return fetch('https://api.ipify.org?format=json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){return j.ip||''}).catch(function(){return ''})}
+function ujiIpSaya(){var U=['https://api.ipify.org?format=json','https://api64.ipify.org?format=json','https://ifconfig.co/json'];
+ function satu(u){return new Promise(function(ok,no){var ac=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ac)ac.abort();no()},5000);
+  fetch(u,{cache:'no-store',signal:ac?ac.signal:undefined}).then(function(r){return r.json()}).then(function(j){clearTimeout(t);var ip=j.ip||'';ip?ok(ip):no()}).catch(function(){clearTimeout(t);no()})})}
+ return new Promise(function(res){var n=0,done=false;U.forEach(function(u){satu(u).then(function(ip){if(!done){done=true;res(ip)}},function(){if(++n>=U.length&&!done)res('')})})})}
 function ujiSumberHtml(ips,me){var v=ips.vless||'',m=ips.sim||'',t,c;
  if(!me){t='Tidak dapat menyemak IP peranti ini.';c='mid'}
  else if(v&&m&&v==m){t='IP VLESS dan SIM sama, tidak dapat dibezakan.';c='mid'}
