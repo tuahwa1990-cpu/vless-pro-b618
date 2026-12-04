@@ -1,7 +1,9 @@
 package main
 
 import (
+	"io/fs"
 	"os"
+	"path/filepath"
 	"runtime"
 	"sort"
 	"strconv"
@@ -89,14 +91,6 @@ func khProcs(n int) []khProc {
 	return out
 }
 
-func khTmpPct() int {
-	var st syscall.Statfs_t
-	if syscall.Statfs("/tmp", &st) != nil || st.Blocks == 0 {
-		return -1
-	}
-	return int(100 - uint64(st.Bfree)*100/uint64(st.Blocks))
-}
-
 func khReadInt(p string) int {
 	b, err := os.ReadFile(p)
 	if err != nil {
@@ -107,6 +101,68 @@ func khReadInt(p string) int {
 		return -1
 	}
 	return v
+}
+
+// khCPU: peratus CPU sebenar diukur selama 1 saat dari /proc/stat.
+// Beban purata (loadavg) mengelirukan pada firmware Huawei kerana ia turut mengira proses yang sekadar menunggu.
+func khCPU() int {
+	baca := func() (busy, total uint64, ok bool) {
+		b, err := os.ReadFile("/proc/stat")
+		if err != nil {
+			return
+		}
+		l := strings.SplitN(string(b), "\n", 2)[0]
+		f := strings.Fields(l)
+		if len(f) < 5 || f[0] != "cpu" {
+			return
+		}
+		for i, x := range f[1:] {
+			v, _ := strconv.ParseUint(x, 10, 64)
+			total += v
+			if i != 3 && i != 4 { // idle, iowait
+				busy += v
+			}
+		}
+		return busy, total, true
+	}
+	b1, t1, ok1 := baca()
+	time.Sleep(time.Second)
+	b2, t2, ok2 := baca()
+	if !ok1 || !ok2 || t2 <= t1 {
+		return -1
+	}
+	return int((b2 - b1) * 100 / (t2 - t1))
+}
+
+// khTmp: saiz fail dalam /tmp (MB) dan kapasiti (MB, 0 jika tiada had, contohnya ramfs).
+// Pada firmware Huawei /tmp tidak melaporkan kapasiti, jadi fail dijumlahkan terus.
+func khTmp() (guna, had int) {
+	var st syscall.Statfs_t
+	if syscall.Statfs("/tmp", &st) == nil && st.Blocks > 0 {
+		had = int(uint64(st.Blocks) * uint64(st.Bsize) >> 20)
+	}
+	var jum int64
+	n := 0
+	root, err := filepath.EvalSymlinks("/tmp")
+	if err != nil {
+		root = "/tmp"
+	}
+	_ = filepath.WalkDir(root, func(_ string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		n++
+		if n > 20000 {
+			return filepath.SkipAll
+		}
+		if d.Type().IsRegular() {
+			if i, e := d.Info(); e == nil {
+				jum += i.Size()
+			}
+		}
+		return nil
+	})
+	return int(jum >> 20), had
 }
 
 // khPSI: avg10 "some" tekanan memori (peratus). -1 jika kernel tiada PSI.
@@ -126,7 +182,8 @@ func khPSI() float64 {
 
 func khSample() {
 	m := khMemInfo()
-	s := khSampel{T: time.Now().Unix(), Avail: int(khAvailKB(m) / 1024), Tmp: khTmpPct(), Proc: map[string]int{}}
+	tg, _ := khTmp()
+	s := khSampel{T: time.Now().Unix(), Avail: int(khAvailKB(m) / 1024), Tmp: tg, Proc: map[string]int{}}
 	for _, p := range khProcs(8) {
 		s.Proc[p.Nama] = p.MB
 	}
@@ -177,7 +234,8 @@ func khKesihatan() map[string]any {
 		pct = av * 100 / tot
 	}
 	swT, swF := int(m["SwapTotal"]/1024), int(m["SwapFree"]/1024)
-	tmp := khTmpPct()
+	tmpG, tmpH := khTmp()
+	cpu := khCPU()
 	ct, cm := khReadInt("/proc/sys/net/netfilter/nf_conntrack_count"), khReadInt("/proc/sys/net/netfilter/nf_conntrack_max")
 	psi := khPSI()
 	load := 0.0
@@ -203,10 +261,16 @@ func khKesihatan() map[string]any {
 	case pct < 30:
 		cut(8, "RAM tersedia agak rendah.")
 	}
+	tmpPct := -1
+	if tmpH > 0 {
+		tmpPct = tmpG * 100 / tmpH
+	} else if tot > 0 {
+		tmpPct = tmpG * 100 / tot // tiada had: fail /tmp memakan RAM terus
+	}
 	switch {
-	case tmp >= 85:
+	case tmpH > 0 && tmpPct >= 85, tmpH == 0 && tmpPct >= 30:
 		cut(25, "Ruang sementara (/tmp) hampir penuh. Mulakan semula modem pada waktu senggang.")
-	case tmp >= 60:
+	case tmpH > 0 && tmpPct >= 60, tmpH == 0 && tmpPct >= 15:
 		cut(10, "Ruang sementara (/tmp) semakin penuh.")
 	}
 	if ct >= 0 && cm > 0 {
@@ -217,10 +281,11 @@ func khKesihatan() map[string]any {
 			cut(8, "Jadual sambungan agak penuh.")
 		}
 	}
-	if n := float64(runtime.NumCPU()); load/n > 2 {
-		cut(15, "Beban CPU tinggi berpanjangan.")
-	} else if load/n > 1 {
-		cut(6, "Beban CPU agak tinggi.")
+	switch {
+	case cpu >= 90:
+		cut(15, "CPU hampir penuh digunakan.")
+	case cpu >= 70:
+		cut(6, "CPU agak sibuk.")
 	}
 	if swT > 0 && (swT-swF)*2 > swT {
 		cut(10, "Swap banyak digunakan. RAM tidak mencukupi.")
@@ -259,7 +324,7 @@ func khKesihatan() map[string]any {
 	nh := len(khHist)
 	khMu.Unlock()
 	return map[string]any{"skor": score, "tahap": c, "tips": tips, "ram_jum": tot, "ram_sedia": av, "ram_pct": pct,
-		"swap_jum": swT, "swap_guna": swT - swF, "tmp_pct": tmp, "conn": ct, "conn_maks": cm, "psi": psi,
+		"swap_jum": swT, "swap_guna": swT - swF, "tmp_pct": tmpPct, "tmp_mb": tmpG, "tmp_had": tmpH, "cpu": cpu, "teras": runtime.NumCPU(), "cache_perlu": pct < 30, "conn": ct, "conn_maks": cm, "psi": psi,
 		"beban": load, "hidup": up, "proses": khProcs(6), "min24": minAv, "maks24": maxAv, "sampel": nh}
 }
 

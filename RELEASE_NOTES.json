@@ -1,15 +1,27 @@
 {
-  "version": "1.2.19",
+  "version": "1.2.20",
   "date": "2026-12-04",
   "size": 0,
-  "title": "Kesihatan Modem: skor, RAM dan cadangan tindakan",
+  "title": "Kesihatan Modem lebih tepat",
   "items": [
-    "Kad baharu Kesihatan Modem pada skrin Utama: skor 0-100 berdasarkan RAM, ruang sementara, sambungan aktif dan beban CPU, dengan cadangan tindakan yang jelas.",
-    "Senarai proses paling banyak guna RAM, dan amaran jika ada proses yang naik terus sepanjang beberapa jam (kemungkinan kebocoran memori).",
-    "Butang Lepas cache RAM: melepaskan cache halaman sahaja. Tiada perkhidmatan dimatikan dan tiada tetapan disentuh.",
-    "Panel dimuat lebih laju dan tidak lagi menunjukkan halaman lama selepas kemas kini."
+    "Peratus CPU sebenar menggantikan beban purata yang mengelirukan pada modem Huawei, jadi tiada lagi amaran CPU palsu.",
+    "Saiz fail sementara (/tmp) kini dipaparkan dan diberi amaran awal jika semakin penuh.",
+    "Butang Lepas cache RAM hanya muncul bila RAM rendah.",
+    "Unit masa hidup modem kini ikut bahasa paparan."
   ],
   "history": [
+    {
+      "version": "1.2.19",
+      "date": "2026-12-04",
+      "size": 0,
+      "title": "Kesihatan Modem: skor, RAM dan cadangan tindakan",
+      "items": [
+        "Kad baharu Kesihatan Modem pada skrin Utama: skor 0-100 berdasarkan RAM, ruang sementara, sambungan aktif dan beban CPU, dengan cadangan tindakan yang jelas.",
+        "Senarai proses paling banyak guna RAM, dan amaran jika ada proses yang naik terus sepanjang beberapa jam (kemungkinan kebocoran memori).",
+        "Butang Lepas cache RAM: melepaskan cache halaman sahaja. Tiada perkhidmatan dimatikan dan tiada tetapan disentuh.",
+        "Panel dimuat lebih laju dan tidak lagi menunjukkan halaman lama selepas kemas kini."
+      ]
+    },
     {
       "version": "1.2.18",
       "date": "2026-12-04",
