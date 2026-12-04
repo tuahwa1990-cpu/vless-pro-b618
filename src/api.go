@@ -118,6 +118,7 @@ func serve() {
 	go sampler()
 	go prober()
 	go watchdog()
+	go khLoop()
 	go sqmWatch()
 	go quotaLoop()
 	go adManager()
@@ -130,15 +131,28 @@ func serve() {
 	go xraySendiriLoop()
 	mux := http.NewServeMux()
 	ui := uiBytes()
+	uiTag, uiGz := uiCache(ui)
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Header().Set("Cache-Control", "no-store")
 		if !webOn() {
+			w.Header().Set("Cache-Control", "no-store")
 			if aplSahaja {
 				http.NotFound(w, r) // edisi apl sahaja: tiada halaman langsung
 				return
 			}
 			_, _ = w.Write([]byte(webOffPage))
+			return
+		}
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("ETag", uiTag)
+		w.Header().Set("Vary", "Accept-Encoding")
+		if r.Header.Get("If-None-Match") == uiTag {
+			w.WriteHeader(304)
+			return
+		}
+		if strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") && len(uiGz) > 0 {
+			w.Header().Set("Content-Encoding", "gzip")
+			_, _ = w.Write(uiGz)
 			return
 		}
 		_, _ = w.Write(ui)
@@ -160,6 +174,14 @@ func serve() {
 	})
 	mux.HandleFunc("/api/ip", func(w http.ResponseWriter, r *http.Request) {
 		jr(w, probeIP(r.URL.Query().Get("force") == "1"))
+	})
+	mux.HandleFunc("/api/kesihatan", func(w http.ResponseWriter, r *http.Request) { jr(w, khKesihatan()) })
+	mux.HandleFunc("/api/kesihatan/cache", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "POST" {
+			http.Error(w, "POST sahaja", 405)
+			return
+		}
+		jr(w, khCache())
 	})
 	mux.HandleFunc("/api/uji", func(w http.ResponseWriter, r *http.Request) {
 		jr(w, ujiSambungan(r.URL.Query().Get("via"), r.URL.Query().Get("cepat") == "1"))

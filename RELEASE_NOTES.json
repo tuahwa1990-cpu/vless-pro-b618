@@ -1,21 +1,33 @@
 {
-  "version": "1.2.18",
+  "version": "1.2.19",
   "date": "2026-12-04",
   "size": 0,
-  "title": "Sambungan ke nod lebih stabil dan laju",
+  "title": "Kesihatan Modem: skor, RAM dan cadangan tindakan",
   "items": [
-    "Keepalive TCP ke nod: sambungan senyap tidak lagi diputuskan rangkaian, jadi kurang \"putus sendiri\".",
-    "BBR dihidupkan automatik jika kernel modem menyokongnya, untuk kelajuan lebih baik pada rangkaian sibuk.",
-    "MTU probing dan MSS clamp: elak laman atau apl tersangkut loading pada rangkaian data mudah alih.",
-    "Cache IP nod: jika DNS rangkaian gagal, modem sambung terus guna IP terakhir yang berjaya.",
-    "Kumpulan profil: semua nod diuji serentak setiap 30 saat, jadi nod yang mati ditinggalkan lebih cepat.",
-    "DNS dalaman dengan cache sentiasa aktif. Pembetulan: DNS tersuai kini tidak lagi menyebabkan nod gagal sambung.",
-    "Baharu dalam Tetapan: pilihan Mux / XUDP dan TCP Fast Open (TCP Fast Open hanya jika kernel modem menyokongnya).",
-    "Had memori xray mengikut saiz RAM modem, supaya xray tidak dimatikan sistem pada modem RAM kecil.",
-    "Jika xray modem tidak menyokong tetapan baharu, VLESS Pro guna konfigurasi asas secara automatik supaya tetap bersambung.",
-    "Penambahbaikan dalaman. Semua fungsi lain sama."
+    "Kad baharu Kesihatan Modem pada skrin Utama: skor 0-100 berdasarkan RAM, ruang sementara, sambungan aktif dan beban CPU, dengan cadangan tindakan yang jelas.",
+    "Senarai proses paling banyak guna RAM, dan amaran jika ada proses yang naik terus sepanjang beberapa jam (kemungkinan kebocoran memori).",
+    "Butang Lepas cache RAM: melepaskan cache halaman sahaja. Tiada perkhidmatan dimatikan dan tiada tetapan disentuh.",
+    "Panel dimuat lebih laju dan tidak lagi menunjukkan halaman lama selepas kemas kini."
   ],
   "history": [
+    {
+      "version": "1.2.18",
+      "date": "2026-12-04",
+      "size": 0,
+      "title": "Sambungan ke nod lebih stabil dan laju",
+      "items": [
+        "Keepalive TCP ke nod: sambungan senyap tidak lagi diputuskan rangkaian, jadi kurang \"putus sendiri\".",
+        "BBR dihidupkan automatik jika kernel modem menyokongnya, untuk kelajuan lebih baik pada rangkaian sibuk.",
+        "MTU probing dan MSS clamp: elak laman atau apl tersangkut loading pada rangkaian data mudah alih.",
+        "Cache IP nod: jika DNS rangkaian gagal, modem sambung terus guna IP terakhir yang berjaya.",
+        "Kumpulan profil: semua nod diuji serentak setiap 30 saat, jadi nod yang mati ditinggalkan lebih cepat.",
+        "DNS dalaman dengan cache sentiasa aktif. Pembetulan: DNS tersuai kini tidak lagi menyebabkan nod gagal sambung.",
+        "Baharu dalam Tetapan: pilihan Mux / XUDP dan TCP Fast Open (TCP Fast Open hanya jika kernel modem menyokongnya).",
+        "Had memori xray mengikut saiz RAM modem, supaya xray tidak dimatikan sistem pada modem RAM kecil.",
+        "Jika xray modem tidak menyokong tetapan baharu, VLESS Pro guna konfigurasi asas secara automatik supaya tetap bersambung.",
+        "Penambahbaikan dalaman. Semua fungsi lain sama."
+      ]
+    },
     {
       "version": "1.2.17",
       "date": "2026-12-04",
