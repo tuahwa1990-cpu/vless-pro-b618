@@ -2,10 +2,12 @@
   "version": "1.2.21",
   "date": "2026-12-04",
   "size": 0,
-  "title": "Butang Lepas cache RAM lebih jelas",
+  "title": "Kesihatan Modem: skor, RAM dan cadangan tindakan",
   "items": [
-    "Butang Lepas cache RAM sentiasa kelihatan. Ia boleh ditekan bila RAM tersedia bawah 30%, dan penerangan di bawahnya menunjukkan sebabnya.",
-    "Selepas ditekan, butang berehat 5 minit dengan kiraan masa. Syarat ini dikuatkuasakan pada modem sendiri, jadi panel web dan apl berkelakuan sama."
+    "Kad baharu Kesihatan Modem pada skrin Utama: skor 0-100 berdasarkan RAM, fail sementara, sambungan aktif dan peratus CPU sebenar, dengan cadangan tindakan yang jelas.",
+    "Senarai proses paling banyak guna RAM, dan amaran jika ada proses yang naik terus sepanjang beberapa jam (kemungkinan kebocoran memori).",
+    "Butang Lepas cache RAM boleh ditekan bila RAM tersedia bawah 30%, kemudian berehat 5 minit. Ia melepaskan cache sahaja, tiada perkhidmatan dimatikan dan tiada tetapan disentuh.",
+    "Panel dimuat lebih laju dan tidak lagi menunjukkan halaman lama selepas kemas kini."
   ],
   "history": [
     {
