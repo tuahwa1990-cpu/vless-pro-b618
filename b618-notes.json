@@ -1,19 +1,29 @@
 {
-  "version": "1.2.20",
+  "version": "1.2.21",
   "date": "2026-12-04",
-  "size": 3373547,
-  "title": "Kesihatan Modem lebih tepat",
+  "size": 3375330,
+  "title": "Butang Lepas cache RAM lebih jelas",
   "items": [
-    "Peratus CPU sebenar menggantikan beban purata yang mengelirukan pada modem Huawei, jadi tiada lagi amaran CPU palsu.",
-    "Saiz fail sementara (/tmp) kini dipaparkan dan diberi amaran awal jika semakin penuh.",
-    "Butang Lepas cache RAM hanya muncul bila RAM rendah.",
-    "Unit masa hidup modem kini ikut bahasa paparan."
+    "Butang Lepas cache RAM sentiasa kelihatan. Ia boleh ditekan bila RAM tersedia bawah 30%, dan penerangan di bawahnya menunjukkan sebabnya.",
+    "Selepas ditekan, butang berehat 5 minit dengan kiraan masa. Syarat ini dikuatkuasakan pada modem sendiri, jadi panel web dan apl berkelakuan sama."
   ],
   "history": [
     {
+      "version": "1.2.20",
+      "date": "2026-12-04",
+      "size": 3375330,
+      "title": "Kesihatan Modem lebih tepat",
+      "items": [
+        "Peratus CPU sebenar menggantikan beban purata yang mengelirukan pada modem Huawei, jadi tiada lagi amaran CPU palsu.",
+        "Saiz fail sementara (/tmp) kini dipaparkan dan diberi amaran awal jika semakin penuh.",
+        "Butang Lepas cache RAM hanya muncul bila RAM rendah.",
+        "Unit masa hidup modem kini ikut bahasa paparan."
+      ]
+    },
+    {
       "version": "1.2.19",
       "date": "2026-12-04",
-      "size": 3373547,
+      "size": 3375330,
       "title": "Kesihatan Modem: skor, RAM dan cadangan tindakan",
       "items": [
         "Kad baharu Kesihatan Modem pada skrin Utama: skor 0-100 berdasarkan RAM, ruang sementara, sambungan aktif dan beban CPU, dengan cadangan tindakan yang jelas.",
@@ -25,7 +35,7 @@
     {
       "version": "1.2.18",
       "date": "2026-12-04",
-      "size": 3373547,
+      "size": 3375330,
       "title": "Sambungan ke nod lebih stabil dan laju",
       "items": [
         "Keepalive TCP ke nod: sambungan senyap tidak lagi diputuskan rangkaian, jadi kurang \"putus sendiri\".",
@@ -43,7 +53,7 @@
     {
       "version": "1.2.17",
       "date": "2026-12-04",
-      "size": 3373547,
+      "size": 3375330,
       "title": "Uji Sambungan beri kesimpulan dan cadangan tindakan",
       "items": [
         "Dari mana internet saya? kini memberi kesimpulan yang jelas: internet melalui VLESS, melalui data SIM, VLESS tidak aktif, node bermasalah, atau SIM tiada internet.",
@@ -55,7 +65,7 @@
     {
       "version": "1.2.16",
       "date": "2026-12-04",
-      "size": 3373547,
+      "size": 3375330,
       "title": "Dari mana internet saya tidak lagi tersangkut",
       "items": [
         "Dibaiki: semakan Dari mana internet saya? tersangkut lama pada Sedang menguji. Kini ia cuba beberapa perkhidmatan dan berhenti selepas 5 saat dengan keputusan yang jelas.",
@@ -65,7 +75,7 @@
     {
       "version": "1.2.15",
       "date": "2026-12-04",
-      "size": 3373547,
+      "size": 3375330,
       "title": "Uji Sambungan tunjuk sama ada internet melalui VLESS atau data SIM",
       "items": [
         "Baharu: butang Dari mana internet saya? pada Uji Sambungan. Ia membandingkan IP peranti anda dengan IP melalui VLESS dan IP melalui data SIM, lalu memberitahu internet anda sedang melalui node VLESS atau data SIM asal.",
@@ -76,7 +86,7 @@
     {
       "version": "1.2.14",
       "date": "2026-12-04",
-      "size": 3373547,
+      "size": 3375330,
       "title": "Uji sambungan melalui VLESS atau data SIM asal",
       "items": [
         "Baharu: butang Uji Sambungan pada skrin Utama. Pilih Melalui VLESS, Data SIM asal atau kedua-duanya untuk melihat kependaman, kehilangan paket, kelajuan muat turun dan IP awam.",
@@ -88,7 +98,7 @@
     {
       "version": "1.2.13",
       "date": "2026-12-03",
-      "size": 3373547,
+      "size": 3375330,
       "title": "Pembetulan: nod VLESS dan nod SSH susah/gagal sambung",
       "items": [
         "Punca dijumpai: pada sesetengah unit dan sesetengah nod, sambungan cuba guna IPv6 walaupun rangkaian modem tiada laluan IPv6 langsung — kini dipaksa guna IPv4 untuk sambungan terus ke nod (VLESS/VMess) dan juga terowong SSH, supaya sambungan sentiasa berjaya guna IPv4.",
@@ -100,7 +110,7 @@
     {
       "version": "1.2.12",
       "date": "2026-12-03",
-      "size": 3373547,
+      "size": 3375330,
       "title": "Paparan lebih padat dalam NetWrt dan skrin kecil",
       "items": [
         "Pembetulan: nama profil dan tajuk tidak lagi terlalu besar pada skrin telefon atau bila dibuka dalam panel NetWrt, jadi lebih banyak profil muat pada satu skrin.",
@@ -112,7 +122,7 @@
     {
       "version": "1.2.11",
       "date": "2026-12-01",
-      "size": 3373547,
+      "size": 3375330,
       "title": "Paparan warna-warni dan nama profil kini jelas",
       "items": [
         "Baharu: kad profil kini berwarna-warni dengan label jenis (WS, gRPC, TLS, Reality) berlainan warna, dan nama profil dipaparkan penuh (sehingga 3 baris) tanpa tersorok.",

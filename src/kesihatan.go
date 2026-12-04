@@ -324,18 +324,55 @@ func khKesihatan() map[string]any {
 	nh := len(khHist)
 	khMu.Unlock()
 	return map[string]any{"skor": score, "tahap": c, "tips": tips, "ram_jum": tot, "ram_sedia": av, "ram_pct": pct,
-		"swap_jum": swT, "swap_guna": swT - swF, "tmp_pct": tmpPct, "tmp_mb": tmpG, "tmp_had": tmpH, "cpu": cpu, "teras": runtime.NumCPU(), "cache_perlu": pct < 30, "conn": ct, "conn_maks": cm, "psi": psi,
+		"swap_jum": swT, "swap_guna": swT - swF, "tmp_pct": tmpPct, "tmp_mb": tmpG, "tmp_had": tmpH, "cpu": cpu, "teras": runtime.NumCPU(), "cache_perlu": pct < khCachePct, "cache_paras": khCachePct, "cache_baki": khCacheBaki(), "conn": ct, "conn_maks": cm, "psi": psi,
 		"beban": load, "hidup": up, "proses": khProcs(6), "min24": minAv, "maks24": maxAv, "sampel": nh}
 }
 
+const khCachePct = 30                // butang aktif bila RAM tersedia bawah paras ini
+const khCacheRehat = 5 * time.Minute // rehat selepas ditekan
+
+var khCacheAkhir time.Time
+
+// khCacheBaki: saat sebelum butang boleh ditekan semula (0 = boleh).
+func khCacheBaki() int {
+	khMu.Lock()
+	defer khMu.Unlock()
+	if khCacheAkhir.IsZero() {
+		return 0
+	}
+	d := khCacheRehat - time.Since(khCacheAkhir)
+	if d <= 0 {
+		return 0
+	}
+	return int(d.Seconds()) + 1
+}
+
+func khRamPct() int {
+	m := khMemInfo()
+	if m["MemTotal"] == 0 {
+		return 100
+	}
+	return int(khAvailKB(m) * 100 / m["MemTotal"])
+}
+
 // khCache: lepas cache halaman RAM sahaja (selamat, tidak mematikan apa-apa, tidak menyentuh fail atau tetapan).
+// Syarat dikuatkuasakan di sini supaya panel web dan semua versi apl berkelakuan sama.
 func khCache() map[string]any {
+	if b := khCacheBaki(); b > 0 {
+		return map[string]any{"ok": false, "kod": "rehat", "baki": b, "msg": "Tunggu sebentar sebelum menekan semula"}
+	}
+	if p := khRamPct(); p >= khCachePct {
+		return map[string]any{"ok": false, "kod": "cukup", "pct": p, "msg": "RAM mencukupi, tiada cache perlu dilepaskan."}
+	}
 	a := int(khAvailKB(khMemInfo()) / 1024)
 	syscall.Sync()
 	if err := os.WriteFile("/proc/sys/vm/drop_caches", []byte("1"), 0200); err != nil {
 		return map[string]any{"ok": false, "msg": "Kernel modem ini tidak membenarkan pelepasan cache"}
 	}
+	khMu.Lock()
+	khCacheAkhir = time.Now()
+	khMu.Unlock()
 	time.Sleep(300 * time.Millisecond)
 	b := int(khAvailKB(khMemInfo()) / 1024)
-	return map[string]any{"ok": true, "sebelum": a, "selepas": b, "bebas": b - a}
+	return map[string]any{"ok": true, "sebelum": a, "selepas": b, "bebas": b - a, "baki": int(khCacheRehat.Seconds())}
 }

@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 func TestKesihatan(t *testing.T) {
 	k := khKesihatan()
@@ -24,5 +27,21 @@ func TestUICache(t *testing.T) {
 	tag2, _ := uiCache([]byte("<html>abd</html>"))
 	if tag == tag2 {
 		t.Fatal("etag mesti berbeza")
+	}
+}
+
+func TestKhCacheRehat(t *testing.T) {
+	khMu.Lock()
+	khCacheAkhir = time.Now()
+	khMu.Unlock()
+	r := khCache()
+	if r["ok"] != false || r["kod"] != "rehat" || r["baki"].(int) <= 0 {
+		t.Fatalf("mesti rehat: %v", r)
+	}
+	khMu.Lock()
+	khCacheAkhir = time.Time{}
+	khMu.Unlock()
+	if khCacheBaki() != 0 {
+		t.Fatal("baki mesti 0")
 	}
 }
