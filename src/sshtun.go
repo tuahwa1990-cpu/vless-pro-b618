@@ -85,16 +85,25 @@ func skipChunkedBody(br *bufio.Reader) error {
 }
 
 // readHTTPReplies membaca `n` blok respons HTTP selepas payload (satu bagi setiap bahagian
-// payload yang dihantar); terima 101 atau 2xx. Badan respons (ikut Content-Length atau
-// chunked) dihabiskan supaya tidak tertinggal dalam buffer dan tersalah anggap sebagai
-// data terowong mentah (punca ralat "ssh: overflow reading version string").
+// payload yang dihantar). Badan respons (ikut Content-Length atau chunked) dihabiskan supaya
+// tidak tertinggal dalam buffer dan tersalah anggap sebagai data terowong mentah (punca ralat
+// "ssh: overflow reading version string").
+//
+// Payload [split] lazimnya bermula dengan permintaan umpan (cth. "GET /cdn-cgi/trace" dengan
+// Host bug) yang balasannya boleh jadi 403/400 dari Cloudflare. Seperti HTTP Custom/Injector,
+// status balasan umpan (bukan bahagian terakhir) diabaikan; hanya balasan bahagian terakhir
+// mesti 101 atau 2xx. 101 pada mana-mana bahagian bermakna terowong sudah dibuka.
 func readHTTPReplies(br *bufio.Reader, n int) error {
 	if n < 1 {
 		n = 1
 	}
+	prev := 0
 	for i := 0; i < n; i++ {
 		line, err := br.ReadString('\n')
 		if err != nil {
+			if i > 0 {
+				return fmt.Errorf("pelayan menutup sambungan selepas balasan HTTP %d (bahagian %d daripada %d payload)", prev, i, n)
+			}
 			return errors.New("pelayan tidak membalas payload")
 		}
 		f := strings.Fields(line)
@@ -122,9 +131,14 @@ func readHTTPReplies(br *bufio.Reader, n int) error {
 				chunked = true
 			}
 		}
-		if code != 101 && (code < 200 || code > 299) {
+		final := i == n-1
+		if final && code != 101 && (code < 200 || code > 299) {
+			if n > 1 {
+				return fmt.Errorf("pelayan menolak payload (HTTP %d pada bahagian terakhir)", code)
+			}
 			return fmt.Errorf("pelayan menolak payload (HTTP %d)", code)
 		}
+		prev = code
 		if code == 101 {
 			// Peralihan protokol — tiada badan; baki aliran ialah data mentah terowong.
 			return nil
