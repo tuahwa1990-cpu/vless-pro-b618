@@ -1,14 +1,27 @@
 {
-  "version": "1.2.22",
+  "version": "1.2.23",
   "date": "2026-12-06",
   "size": 0,
-  "title": "Dibaiki: nod SSH dengan payload [split] gagal (HTTP 403)",
+  "title": "Nod SSH lebih stabil: sambung semula pantas dan cuba semula automatik",
   "items": [
-    "Dibaiki: nod SSH yang payloadnya bermula dengan permintaan umpan (cth. GET /cdn-cgi/trace dengan [split]) gagal dengan \"pelayan menolak payload (HTTP 403)\". Balasan permintaan umpan kini diabaikan seperti HTTP Custom; hanya balasan bahagian terakhir disemak.",
-    "Mesej ralat SSH dalam Log lebih jelas: menyatakan sama ada bahagian terakhir payload ditolak atau pelayan menutup sambungan selepas umpan.",
+    "Nod SSH: jika pelayan sibuk menutup sambungan sebelum log masuk, modem kini cuba semula sehingga 3 kali secara automatik.",
+    "Nod SSH: sesi yang tersangkut dikesan dalam 15 saat dan disambung semula, jadi laman tidak lagi lama \"loading\" sehingga tamat masa.",
+    "Nod SSH: sesi yang sedang sibuk memuat turun tidak lagi diputuskan tanpa sebab, dan bila pelayan menutup sesi, modem terus menyambung semula.",
+    "Log kini menyatakan punca sesi SSH terputus, dan mesej ralat SSH lebih jelas (contohnya kata laluan salah atau akaun tamat tempoh).",
     "Penambahbaikan dalaman. Semua fungsi lain sama."
   ],
   "history": [
+    {
+      "version": "1.2.22",
+      "date": "2026-12-06",
+      "size": 0,
+      "title": "Dibaiki: nod SSH dengan payload [split] gagal (HTTP 403)",
+      "items": [
+        "Dibaiki: nod SSH yang payloadnya bermula dengan permintaan umpan (cth. GET /cdn-cgi/trace dengan [split]) gagal dengan \"pelayan menolak payload (HTTP 403)\". Balasan permintaan umpan kini diabaikan seperti HTTP Custom; hanya balasan bahagian terakhir disemak.",
+        "Mesej ralat SSH dalam Log lebih jelas: menyatakan sama ada bahagian terakhir payload ditolak atau pelayan menutup sambungan selepas umpan.",
+        "Penambahbaikan dalaman. Semua fungsi lain sama."
+      ]
+    },
     {
       "version": "1.2.21",
       "date": "2026-12-04",

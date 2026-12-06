@@ -207,10 +207,19 @@ func sshDialRaw(p *Parsed) (net.Conn, error) {
 }
 
 func sshConnect(p *Parsed) (*ssh.Client, error) {
-	raw, err := sshDialRaw(p)
+	cl, _, err := sshConnectAct(p)
+	return cl, err
+}
+
+// sshConnectAct: seperti sshConnect, tetapi juga pulangkan pembalut sambungan yang merekod masa
+// data terakhir diterima (untuk keepalive pintar dan had masa saluran).
+func sshConnectAct(p *Parsed) (*ssh.Client, *actConn, error) {
+	raw0, err := sshDialRaw(p)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
+	raw := &actConn{Conn: raw0}
+	raw.touch()
 	pass := p.SSH.Pass
 	cfg := &ssh.ClientConfig{
 		User: p.SSH.User,
@@ -227,13 +236,10 @@ func sshConnect(p *Parsed) (*ssh.Client, error) {
 	cc, chans, reqs, err := ssh.NewClientConn(raw, net.JoinHostPort(p.Host, strconv.Itoa(p.Port)), cfg)
 	if err != nil {
 		raw.Close()
-		if strings.Contains(err.Error(), "unable to authenticate") {
-			return nil, errors.New("nama pengguna atau kata laluan SSH salah")
-		}
-		return nil, errors.New("SSH gagal: " + shortErr(err))
+		return nil, nil, sshHandshakeErr(err)
 	}
 	_ = raw.SetDeadline(time.Time{})
-	return ssh.NewClient(cc, chans, reqs), nil
+	return ssh.NewClient(cc, chans, reqs), raw, nil
 }
 
 type sshTun struct {
@@ -243,42 +249,78 @@ type sshTun struct {
 	ln   net.Listener
 	mu   sync.Mutex
 	cl   *ssh.Client
+	ac   *actConn
 	fail time.Time
 	msg  string
 	quit chan struct{}
 }
 
-func (t *sshTun) client() (*ssh.Client, error) {
+func (t *sshTun) client() (*ssh.Client, *actConn, error) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	if t.cl != nil {
-		return t.cl, nil
+		return t.cl, t.ac, nil
 	}
 	if time.Since(t.fail) < 3*time.Second {
-		return nil, errors.New(t.msg)
+		return nil, nil, errors.New(t.msg)
 	}
-	cl, err := sshConnect(t.p)
+	var (
+		cl  *ssh.Client
+		ac  *actConn
+		err error
+	)
+	// Pelayan SSH percuma yang sibuk kadangkala menutup sambungan sebelum log masuk; cubaan
+	// seterusnya lazimnya berjaya. Cuba sehingga 3 kali (1 saat antara) untuk ralat jenis ini.
+	for try := 1; try <= sshConnectTries; try++ {
+		cl, ac, err = sshConnectAct(t.p)
+		if err == nil || !sshTransient(err) || try == sshConnectTries {
+			break
+		}
+		logf("SSH %s: cubaan %d gagal (%s), cuba semula", t.p.Name, try, err.Error())
+		time.Sleep(sshRetryGap)
+	}
 	if err != nil {
 		t.fail, t.msg = time.Now(), err.Error()
 		logf("SSH %s: %s", t.p.Name, t.msg)
-		return nil, err
+		return nil, nil, err
 	}
-	t.cl, t.msg = cl, "bersambung"
+	t.cl, t.ac, t.msg = cl, ac, "bersambung"
 	logf("SSH %s: bersambung", t.p.Name)
-	go t.keepalive(cl)
-	return cl, nil
+	go t.keepalive(cl, ac)
+	go t.watch(cl)
+	return cl, ac, nil
 }
 
-func (t *sshTun) drop(cl *ssh.Client) {
+// dropWhy: tamatkan sesi SSH semasa dan catat sebabnya dalam Log (sekali sahaja bagi setiap sesi).
+func (t *sshTun) dropWhy(cl *ssh.Client, why string) {
 	t.mu.Lock()
-	if t.cl == cl {
-		t.cl = nil
+	cur := t.cl == cl
+	if cur {
+		t.cl, t.ac = nil, nil
+		t.msg = "terputus: " + why
 	}
 	t.mu.Unlock()
+	if cur {
+		logf("SSH %s: sesi terputus (%s), akan menyambung semula", t.p.Name, why)
+	}
 	cl.Close()
 }
 
-func (t *sshTun) keepalive(cl *ssh.Client) {
+// watch: kesan bila pelayan menutup sesi supaya sambungan baharu terus menyambung semula
+// (tanpa menunggu saluran gagal atau keepalive tamat masa).
+func (t *sshTun) watch(cl *ssh.Client) {
+	err := cl.Wait()
+	why := "ditutup oleh pelayan"
+	if err != nil && !errors.Is(err, io.EOF) {
+		why += ": " + shortErr(err)
+	}
+	t.dropWhy(cl, why)
+}
+
+// keepalive: hantar keepalive setiap 25 saat. Sesi hanya ditamatkan jika keepalive gagal, atau
+// tiada balasan DAN tiada sebarang data diterima selama 30 saat. Sesi yang sibuk memuat turun
+// (balasan keepalive tertangguh di belakang data) tidak lagi diputuskan tanpa sebab.
+func (t *sshTun) keepalive(cl *ssh.Client, ac *actConn) {
 	for {
 		select {
 		case <-t.quit:
@@ -290,11 +332,14 @@ func (t *sshTun) keepalive(cl *ssh.Client) {
 		select {
 		case err := <-done:
 			if err != nil {
-				t.drop(cl)
+				t.dropWhy(cl, "keepalive gagal: "+shortErr(err))
 				return
 			}
 		case <-time.After(15 * time.Second):
-			t.drop(cl)
+			if ac != nil && ac.idle() < 30*time.Second {
+				continue
+			}
+			t.dropWhy(cl, "tiada balasan pelayan 30 saat")
 			return
 		}
 	}
@@ -302,20 +347,28 @@ func (t *sshTun) keepalive(cl *ssh.Client) {
 
 func (t *sshTun) dial(addr string) (net.Conn, error) {
 	for try := 0; try < 2; try++ {
-		cl, err := t.client()
+		cl, ac, err := t.client()
 		if err != nil {
 			return nil, err
 		}
-		c, err := cl.Dial("tcp", addr)
+		c, err, timedOut := openChan(cl, addr, sshChanTimeout)
 		if err == nil {
 			return c, nil
+		}
+		if timedOut {
+			// Sesi tersangkut (tiada data langsung): putuskan dan cuba sekali dengan sesi baharu.
+			if ac == nil || ac.idle() >= sshChanTimeout {
+				t.dropWhy(cl, "saluran tidak dibuka dalam "+sshChanTimeout.String())
+				continue
+			}
+			return nil, err
 		}
 		// saluran ditolak (contohnya hos tidak wujud) tidak bermakna sambungan SSH mati
 		var oe *ssh.OpenChannelError
 		if errors.As(err, &oe) {
 			return nil, err
 		}
-		t.drop(cl)
+		t.dropWhy(cl, "saluran gagal: "+shortErr(err))
 	}
 	return nil, errors.New("sambungan SSH terputus")
 }
@@ -400,13 +453,16 @@ func (t *sshTun) handle(c net.Conn) {
 
 func (t *sshTun) close() {
 	close(t.quit)
-	t.ln.Close()
-	t.mu.Lock()
-	if t.cl != nil {
-		t.cl.Close()
-		t.cl = nil
+	if t.ln != nil {
+		t.ln.Close()
 	}
+	t.mu.Lock()
+	cl := t.cl
+	t.cl, t.ac = nil, nil
 	t.mu.Unlock()
+	if cl != nil {
+		cl.Close()
+	}
 }
 
 func startTun(p *Parsed, link string, port int) (*sshTun, error) {
