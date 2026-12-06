@@ -240,3 +240,22 @@ func TestSSHTunnel(t *testing.T) {
 		t.Fatalf("mesti gagal pengesahan: %v", err)
 	}
 }
+
+func TestParseSSHBerkunci(t *testing.T) {
+	// Pautan berkunci NetMod (query tanpa '='): payload/proxy disulitkan → isi lalai yang berjaya.
+	p, err := parseLink("ssh://sshmax-expsim03:0909@sg1.sshtun.site:80?u+fRSFV7ZzQTd2kgWG+TYwyOU6GD#expsim003")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.SSH == nil || p.SSH.Mode != "ws" || p.SSH.Payload != sshPayloadLalaiKunci || p.SSH.Proxy != sshProxyLalaiKunci {
+		t.Fatalf("auto-tukar berkunci gagal: %+v", p.SSH)
+	}
+	if p.SSH.User != "sshmax-expsim03" || p.Host != "sg1.sshtun.site" || p.Port != 80 {
+		t.Fatalf("butiran salah: %+v / %s:%d", p.SSH, p.Host, p.Port)
+	}
+	// Pautan SSH biasa tidak tersentuh.
+	p2, err := parseLink("ssh://a:b@h.com:80?mode=tls&sni=x")
+	if err != nil || p2.SSH.Mode != "tls" || p2.SSH.Payload != "" {
+		t.Fatalf("pautan biasa tersentuh: %+v", p2.SSH)
+	}
+}

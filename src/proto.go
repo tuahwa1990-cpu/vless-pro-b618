@@ -185,6 +185,10 @@ func confToWG(conf string) (string, error) {
 	return link, nil
 }
 
+// Payload + proksi lalai untuk pautan SSH berkunci (NetMod): sama seperti nod sshtun CF yang berjaya.
+const sshPayloadLalaiKunci = "GET /cdn-cgi/trace HTTP/1.1[crlf]Host: speedtest[crlf][crlf][split]SSHWS / HTTP/1.1[crlf]Host: [host][crlf]Connection: upgrade[crlf]Upgrade: websocket[crlf][crlf][split]"
+const sshProxyLalaiKunci = "104.17.148.22:80"
+
 // parseSSH: ssh://pengguna:kata@hos:port?mode=ws|tls|tlsws&sni=..&payload=..&proxy=hos:port#nama
 func parseSSH(link string) (*Parsed, error) {
 	u, err := url.Parse(link)
@@ -200,6 +204,13 @@ func parseSSH(link string) (*Parsed, error) {
 	q := u.Query()
 	c := &sshCfg{User: u.User.Username(), Pass: pass, Mode: q.Get("mode"), Payload: q.Get("payload"), Proxy: q.Get("proxy")}
 	p.SNI = q.Get("sni")
+	// Auto-tukar pautan BERKUNCI (cth. NetMod): ada bahagian selepas '?' tetapi tiada tanda '=',
+	// jadi payload/proxy disulitkan & tak boleh dibaca. Pengguna/kata laluan/hos masih boleh dibaca,
+	// jadi isi payload + proksi lalai yang berjaya (WS + Cloudflare) supaya nod terus boleh guna.
+	// Pautan SSH biasa (mode=/payload= dsb.) tidak tersentuh.
+	if u.RawQuery != "" && !strings.Contains(u.RawQuery, "=") {
+		c.Mode, c.Payload, c.Proxy, p.SNI = "ws", sshPayloadLalaiKunci, sshProxyLalaiKunci, ""
+	}
 	if p.Host == "" || p.Port > 65535 || c.User == "" {
 		return nil, errors.New("hos, port atau nama pengguna SSH tiada")
 	}

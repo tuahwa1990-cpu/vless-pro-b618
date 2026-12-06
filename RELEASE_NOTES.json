@@ -1,16 +1,28 @@
 {
-  "version": "1.2.24",
+  "version": "1.2.25",
   "date": "2026-12-06",
   "size": 0,
-  "title": "Nod SSH: sokongan payload lebih luas dan lebih serasi",
+  "title": "Nod SSH berkunci kini auto-tukar kepada nod yang berfungsi",
   "items": [
-    "Nod SSH: payload [split] kini dihantar berperingkat — bahagian seterusnya dihantar selepas balasan bahagian sebelumnya diterima (atau selepas 2.5 saat), lebih serasi dengan proksi dan rangkaian yang tidak menerima permintaan bertindih.",
-    "Nod SSH: sokongan penanda payload tambahan seperti apl injector: [instant_split], [split=N], [lfcr], [method], [netdata], [real_raw], [rotate=a;b] dan [random=a;b].",
-    "Nod SSH: modem kini memperkenalkan diri sebagai klien OpenSSH, dan terus bersambung bila pelayan menghantar banner SSH tanpa balasan HTTP.",
-    "Log SSH kini menyertakan status HTTP yang diterima (contohnya HTTP 403 → 101) bila sambungan gagal.",
+    "Pautan SSH berkunci (cth. daripada apl injector seperti NetMod) kini diterima terus: VLESS Pro baca pengguna, kata laluan dan hos, kemudian isi payload + proksi lalai yang berfungsi (WebSocket + Cloudflare) secara automatik supaya nod terus boleh guna.",
+    "Pautan SSH biasa (yang sudah ada payload/mode sendiri) langsung tidak berubah.",
+    "Ciri yang sama turut ada dalam apl VLESS Pro (VPN Telefon) dan panel web.",
     "Penambahbaikan dalaman. Semua fungsi lain sama."
   ],
   "history": [
+    {
+      "version": "1.2.24",
+      "date": "2026-12-06",
+      "size": 0,
+      "title": "Nod SSH: sokongan payload lebih luas dan lebih serasi",
+      "items": [
+        "Nod SSH: payload [split] kini dihantar berperingkat — bahagian seterusnya dihantar selepas balasan bahagian sebelumnya diterima (atau selepas 2.5 saat), lebih serasi dengan proksi dan rangkaian yang tidak menerima permintaan bertindih.",
+        "Nod SSH: sokongan penanda payload tambahan seperti apl injector: [instant_split], [split=N], [lfcr], [method], [netdata], [real_raw], [rotate=a;b] dan [random=a;b].",
+        "Nod SSH: modem kini memperkenalkan diri sebagai klien OpenSSH, dan terus bersambung bila pelayan menghantar banner SSH tanpa balasan HTTP.",
+        "Log SSH kini menyertakan status HTTP yang diterima (contohnya HTTP 403 → 101) bila sambungan gagal.",
+        "Penambahbaikan dalaman. Semua fungsi lain sama."
+      ]
+    },
     {
       "version": "1.2.23",
       "date": "2026-12-06",
