@@ -16,33 +16,71 @@ import (
 	"golang.org/x/crypto/ssh"
 )
 
-func rd(s string) *bufio.Reader { return bufio.NewReader(strings.NewReader(s)) }
+// connUji: net.Conn palsu — tulisan dibuang, bacaan daripada teks tetap.
+type connUji struct {
+	io.Reader
+	ditulis strings.Builder
+}
 
-func TestReadHTTPRepliesUmpan(t *testing.T) {
+func (c *connUji) Write(b []byte) (int, error)      { return c.ditulis.Write(b) }
+func (c *connUji) Close() error                     { return nil }
+func (c *connUji) LocalAddr() net.Addr              { return &net.TCPAddr{} }
+func (c *connUji) RemoteAddr() net.Addr             { return &net.TCPAddr{} }
+func (c *connUji) SetDeadline(time.Time) error      { return nil }
+func (c *connUji) SetReadDeadline(time.Time) error  { return nil }
+func (c *connUji) SetWriteDeadline(time.Time) error { return nil }
+
+func TestHantarPayloadUmpan(t *testing.T) {
 	cf403 := "HTTP/1.1 403 Forbidden\r\nContent-Length: 16\r\n\r\nerror code: 1003"
 	up := "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n\r\n"
+	dua := "GET /a HTTP/1.1[crlf][crlf][split]GET /b HTTP/1.1[crlf][crlf]"
 	cases := []struct {
-		in   string
-		n    int
-		want string // "" = berjaya, selain itu sebahagian mesej ralat
+		in, pl string
+		want   string // "" = berjaya, selain itu sebahagian mesej ralat
+		st     string
 	}{
-		{cf403 + up + "SSH-2.0-x", 2, ""},                               // umpan 403 diabaikan
-		{"HTTP/1.1 200 OK\r\nContent-Length: 3\r\n\r\nabc" + up, 2, ""}, // umpan 200
-		{"HTTP/1.1 400 Bad\r\nTransfer-Encoding: chunked\r\n\r\n3\r\nabc\r\n0\r\n\r\n" + up, 2, ""},
-		{up, 2, ""},             // 101 terus pada balasan pertama
-		{cf403, 1, "HTTP 403)"}, // satu bahagian: 403 tetap ditolak
-		{cf403 + "HTTP/1.1 403 Forbidden\r\n\r\n", 2, "bahagian terakhir"}, // bahagian terakhir ditolak
-		{cf403, 2, "menutup sambungan selepas balasan HTTP 403"},           // pelayan tutup selepas umpan
-		{"", 1, "tidak membalas"},
+		{cf403 + up + "SSH-2.0-x", dua, "", "403 → 101"}, // umpan 403 diabaikan
+		{"HTTP/1.1 200 OK\r\nContent-Length: 3\r\n\r\nabc" + up, dua, "", "200 → 101"},
+		{"HTTP/1.1 400 Bad\r\nTransfer-Encoding: chunked\r\n\r\n3\r\nabc\r\n0\r\n\r\n" + up, dua, "", "400 → 101"},
+		{up, dua, "", "101"},                                                       // 101 terus pada balasan pertama
+		{"SSH-2.0-dropbear\r\n", dua, "", ""},                                      // terus banner SSH
+		{cf403 + up, "A[instant_split]B", "", "403 → 101"},                         // tanpa tunggu
+		{cf403, "GET / HTTP/1.1[crlf][crlf]", "menolak payload (HTTP 403)", "403"}, // satu bahagian
+		{cf403 + "HTTP/1.1 403 Forbidden\r\n\r\n", dua, "menolak payload (HTTP 403)", "403 → 403"},
+		{cf403, dua, "menutup sambungan selepas balasan HTTP 403", "403"}, // pelayan tutup selepas umpan
+		{"", "GET / HTTP/1.1[crlf][crlf]", "tidak membalas", ""},
 	}
 	for i, c := range cases {
-		err := readHTTPReplies(rd(c.in), c.n)
+		conn := &connUji{Reader: strings.NewReader(c.in)}
+		st, err := hantarPayload(conn, bufio.NewReader(conn), payloadParts(c.pl, "h", 80), time.Now().Add(time.Second))
 		if c.want == "" && err != nil {
 			t.Fatalf("kes %d: %v", i, err)
 		}
 		if c.want != "" && (err == nil || !strings.Contains(err.Error(), c.want)) {
 			t.Fatalf("kes %d: mahu %q, dapat %v", i, c.want, err)
 		}
+		if statusStr(st) != c.st {
+			t.Fatalf("kes %d: status %q, mahu %q", i, statusStr(st), c.st)
+		}
+	}
+}
+
+func TestPayloadPenanda(t *testing.T) {
+	p := payloadParts("[method] [host_port] [protocol][lfcr][real_raw][split=50]X[instant_split]Y[delay_split]Z", "h", 8)
+	if len(p) != 4 || p[0].teks != "CONNECT h:8 HTTP/1.1\n\rCONNECT h:8 HTTP/1.1\r\n\r\n" || p[0].tunggu != 50*time.Millisecond ||
+		!p[1].segera || p[2].segera || p[2].tunggu != 0 || p[3].teks != "Z" {
+		t.Fatalf("%+v", p)
+	}
+	a := expandPayload("[rotate=a;b;c]", "h", 1)[0]
+	b := expandPayload("[rotate=a;b;c]", "h", 1)[0]
+	if a == b || !strings.Contains("abc", a) {
+		t.Fatalf("putaran: %q %q", a, b)
+	}
+	if r := expandPayload("[random=x;y]", "h", 1)[0]; r != "x" && r != "y" {
+		t.Fatal(r)
+	}
+	if !strings.HasPrefix(versiKlien(), "SSH-2.0-OpenSSH_") {
+		t.Fatal(versiKlien())
 	}
 }
 
@@ -293,4 +331,36 @@ func TestSSHSaluranTamatMasaDanPelayanTutup(t *testing.T) {
 		time.Sleep(20 * time.Millisecond)
 	}
 	t.Fatal("sesi yang ditutup pelayan tidak dikesan")
+}
+
+// Pelayan yang hanya membalas selepas menerima SEMUA bahagian (tiada balasan untuk umpan dahulu):
+// klien menunggu sebentar, kemudian terus menghantar bahagian seterusnya.
+func TestPayloadPelayanTungguSemua(t *testing.T) {
+	old := umpanTunggu
+	umpanTunggu = 100 * time.Millisecond
+	defer func() { umpanTunggu = old }()
+	c, s := net.Pipe()
+	defer c.Close()
+	go func() {
+		br := bufio.NewReader(s)
+		for n := 0; n < 2; {
+			l, err := br.ReadString('\n')
+			if err != nil {
+				return
+			}
+			if l == "\r\n" {
+				n++
+			}
+		}
+		io.WriteString(s, "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok")
+		io.WriteString(s, "HTTP/1.1 101 Switching Protocols\r\n\r\nSSH-2.0-x\r\n")
+	}()
+	br := bufio.NewReader(c)
+	st, err := hantarPayload(c, br, payloadParts("GET /a HTTP/1.1[crlf][crlf][split]GET /b HTTP/1.1[crlf][crlf]", "h", 80), time.Now().Add(3*time.Second))
+	if err != nil || statusStr(st) != "200 → 101" {
+		t.Fatalf("%v %v", st, err)
+	}
+	if l, _ := br.ReadString('\n'); l != "SSH-2.0-x\r\n" {
+		t.Fatalf("banner hilang: %q", l)
+	}
 }

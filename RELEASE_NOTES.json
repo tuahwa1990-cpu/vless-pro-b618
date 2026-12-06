@@ -1,16 +1,29 @@
 {
-  "version": "1.2.23",
+  "version": "1.2.24",
   "date": "2026-12-06",
   "size": 0,
-  "title": "Nod SSH lebih stabil: sambung semula pantas dan cuba semula automatik",
+  "title": "Nod SSH: sokongan payload lebih luas dan lebih serasi",
   "items": [
-    "Nod SSH: jika pelayan sibuk menutup sambungan sebelum log masuk, modem kini cuba semula sehingga 3 kali secara automatik.",
-    "Nod SSH: sesi yang tersangkut dikesan dalam 15 saat dan disambung semula, jadi laman tidak lagi lama \"loading\" sehingga tamat masa.",
-    "Nod SSH: sesi yang sedang sibuk memuat turun tidak lagi diputuskan tanpa sebab, dan bila pelayan menutup sesi, modem terus menyambung semula.",
-    "Log kini menyatakan punca sesi SSH terputus, dan mesej ralat SSH lebih jelas (contohnya kata laluan salah atau akaun tamat tempoh).",
+    "Nod SSH: payload [split] kini dihantar berperingkat — bahagian seterusnya dihantar selepas balasan bahagian sebelumnya diterima (atau selepas 2.5 saat), lebih serasi dengan proksi dan rangkaian yang tidak menerima permintaan bertindih.",
+    "Nod SSH: sokongan penanda payload tambahan seperti apl injector: [instant_split], [split=N], [lfcr], [method], [netdata], [real_raw], [rotate=a;b] dan [random=a;b].",
+    "Nod SSH: modem kini memperkenalkan diri sebagai klien OpenSSH, dan terus bersambung bila pelayan menghantar banner SSH tanpa balasan HTTP.",
+    "Log SSH kini menyertakan status HTTP yang diterima (contohnya HTTP 403 → 101) bila sambungan gagal.",
     "Penambahbaikan dalaman. Semua fungsi lain sama."
   ],
   "history": [
+    {
+      "version": "1.2.23",
+      "date": "2026-12-06",
+      "size": 0,
+      "title": "Nod SSH lebih stabil: sambung semula pantas dan cuba semula automatik",
+      "items": [
+        "Nod SSH: jika pelayan sibuk menutup sambungan sebelum log masuk, modem kini cuba semula sehingga 3 kali secara automatik.",
+        "Nod SSH: sesi yang tersangkut dikesan dalam 15 saat dan disambung semula, jadi laman tidak lagi lama \"loading\" sehingga tamat masa.",
+        "Nod SSH: sesi yang sedang sibuk memuat turun tidak lagi diputuskan tanpa sebab, dan bila pelayan menutup sesi, modem terus menyambung semula.",
+        "Log kini menyatakan punca sesi SSH terputus, dan mesej ralat SSH lebih jelas (contohnya kata laluan salah atau akaun tamat tempoh).",
+        "Penambahbaikan dalaman. Semua fungsi lain sama."
+      ]
+    },
     {
       "version": "1.2.22",
       "date": "2026-12-06",

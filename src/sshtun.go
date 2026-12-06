@@ -21,140 +21,12 @@ import (
 	"golang.org/x/crypto/ssh"
 )
 
-const defPayload = "GET / HTTP/1.1[crlf]Host: [host][crlf]Upgrade: websocket[crlf]Connection: Upgrade[crlf][crlf]"
-
-// expandPayload menggantikan penanda biasa (gaya HTTP Custom/Injector). [split] memisahkan bahagian yang dihantar berasingan.
-func expandPayload(pl, host string, port int) []string {
-	if strings.TrimSpace(pl) == "" {
-		pl = defPayload
-	}
-	hp := net.JoinHostPort(host, strconv.Itoa(port))
-	r := strings.NewReplacer(
-		"[crlf]", "\r\n", "[CRLF]", "\r\n", "[cr]", "\r", "[lf]", "\n", "\\r", "\r", "\\n", "\n",
-		"[host_port]", hp, "[host]", host, "[port]", strconv.Itoa(port),
-		"[protocol]", "HTTP/1.1", "[ua]", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36",
-		"[raw]", "CONNECT "+hp+" HTTP/1.1",
-	)
-	pl = r.Replace(pl)
-	var parts []string
-	for _, s := range strings.Split(strings.ReplaceAll(pl, "[delay_split]", "[split]"), "[split]") {
-		if s != "" {
-			parts = append(parts, s)
-		}
-	}
-	return parts
-}
-
 type bufConn struct {
 	net.Conn
 	r *bufio.Reader
 }
 
 func (c *bufConn) Read(b []byte) (int, error) { return c.r.Read(b) }
-
-// skipChunkedBody menghabiskan badan HTTP "Transfer-Encoding: chunked" tanpa menyimpannya.
-func skipChunkedBody(br *bufio.Reader) error {
-	for {
-		sizeLine, err := br.ReadString('\n')
-		if err != nil {
-			return err
-		}
-		sizeLine = strings.TrimSpace(strings.SplitN(sizeLine, ";", 2)[0])
-		sz, err := strconv.ParseInt(sizeLine, 16, 64)
-		if err != nil {
-			return err
-		}
-		if sz == 0 {
-			for {
-				h, err := br.ReadString('\n')
-				if err != nil {
-					return err
-				}
-				if strings.TrimSpace(h) == "" {
-					return nil
-				}
-			}
-		}
-		if _, err := io.CopyN(io.Discard, br, sz); err != nil {
-			return err
-		}
-		if _, err := br.ReadString('\n'); err != nil { // CRLF selepas chunk
-			return err
-		}
-	}
-}
-
-// readHTTPReplies membaca `n` blok respons HTTP selepas payload (satu bagi setiap bahagian
-// payload yang dihantar). Badan respons (ikut Content-Length atau chunked) dihabiskan supaya
-// tidak tertinggal dalam buffer dan tersalah anggap sebagai data terowong mentah (punca ralat
-// "ssh: overflow reading version string").
-//
-// Payload [split] lazimnya bermula dengan permintaan umpan (cth. "GET /cdn-cgi/trace" dengan
-// Host bug) yang balasannya boleh jadi 403/400 dari Cloudflare. Seperti HTTP Custom/Injector,
-// status balasan umpan (bukan bahagian terakhir) diabaikan; hanya balasan bahagian terakhir
-// mesti 101 atau 2xx. 101 pada mana-mana bahagian bermakna terowong sudah dibuka.
-func readHTTPReplies(br *bufio.Reader, n int) error {
-	if n < 1 {
-		n = 1
-	}
-	prev := 0
-	for i := 0; i < n; i++ {
-		line, err := br.ReadString('\n')
-		if err != nil {
-			if i > 0 {
-				return fmt.Errorf("pelayan menutup sambungan selepas balasan HTTP %d (bahagian %d daripada %d payload)", prev, i, n)
-			}
-			return errors.New("pelayan tidak membalas payload")
-		}
-		f := strings.Fields(line)
-		if len(f) < 2 || !strings.HasPrefix(f[0], "HTTP/") {
-			return errors.New("balasan pelayan bukan HTTP: " + strings.TrimSpace(line))
-		}
-		code, _ := strconv.Atoi(f[1])
-		contentLen := -1
-		chunked := false
-		for {
-			h, err := br.ReadString('\n')
-			if err != nil {
-				return errors.New("balasan HTTP terputus")
-			}
-			if strings.TrimSpace(h) == "" {
-				break
-			}
-			hl := strings.ToLower(h)
-			switch {
-			case strings.HasPrefix(hl, "content-length:"):
-				if v, e := strconv.Atoi(strings.TrimSpace(h[len("content-length:"):])); e == nil {
-					contentLen = v
-				}
-			case strings.HasPrefix(hl, "transfer-encoding:") && strings.Contains(hl, "chunked"):
-				chunked = true
-			}
-		}
-		final := i == n-1
-		if final && code != 101 && (code < 200 || code > 299) {
-			if n > 1 {
-				return fmt.Errorf("pelayan menolak payload (HTTP %d pada bahagian terakhir)", code)
-			}
-			return fmt.Errorf("pelayan menolak payload (HTTP %d)", code)
-		}
-		prev = code
-		if code == 101 {
-			// Peralihan protokol — tiada badan; baki aliran ialah data mentah terowong.
-			return nil
-		}
-		if chunked {
-			if err := skipChunkedBody(br); err != nil {
-				return errors.New("badan HTTP (chunked) tidak lengkap")
-			}
-		} else if contentLen > 0 {
-			if _, err := io.CopyN(io.Discard, br, int64(contentLen)); err != nil {
-				return errors.New("badan HTTP tidak lengkap")
-			}
-		}
-	}
-	return nil
-}
 
 func sshDialRaw(p *Parsed) (net.Conn, error) {
 	c := p.SSH
@@ -186,24 +58,26 @@ func sshDialRaw(p *Parsed) (net.Conn, error) {
 	}
 	var out net.Conn = conn
 	if c.Mode == "ws" || c.Mode == "tlsws" {
-		parts := expandPayload(c.Payload, p.Host, p.Port)
-		for i, part := range parts {
-			if i > 0 {
-				time.Sleep(200 * time.Millisecond)
-			}
-			if _, err := io.WriteString(conn, part); err != nil {
-				conn.Close()
-				return nil, err
-			}
-		}
 		br := bufio.NewReader(conn)
-		if err := readHTTPReplies(br, len(parts)); err != nil {
+		st, err := hantarPayload(conn, br, payloadParts(c.Payload, p.Host, p.Port), time.Now().Add(25*time.Second))
+		if err != nil {
 			conn.Close()
+			if len(st) > 0 {
+				return nil, fmt.Errorf("%v [HTTP %s]", err, statusStr(st))
+			}
 			return nil, err
 		}
 		out = &bufConn{Conn: conn, r: br}
 	}
 	return out, nil
+}
+
+func statusStr(st []int) string {
+	s := make([]string, len(st))
+	for i, v := range st {
+		s[i] = strconv.Itoa(v)
+	}
+	return strings.Join(s, " → ")
 }
 
 func sshConnect(p *Parsed) (*ssh.Client, error) {
@@ -232,6 +106,7 @@ func sshConnectAct(p *Parsed) (*ssh.Client, *actConn, error) {
 		})},
 		HostKeyCallback: ssh.InsecureIgnoreHostKey(),
 		Timeout:         20 * time.Second,
+		ClientVersion:   versiKlien(),
 	}
 	cc, chans, reqs, err := ssh.NewClientConn(raw, net.JoinHostPort(p.Host, strconv.Itoa(p.Port)), cfg)
 	if err != nil {

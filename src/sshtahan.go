@@ -60,7 +60,7 @@ func sshHandshakeErr(err error) error {
 // sshTransient: ralat yang lazimnya hilang bila dicuba semula (pelayan sibuk menutup sambungan awal).
 func sshTransient(err error) bool {
 	s := err.Error()
-	return strings.Contains(s, msgSSHTutup) || strings.Contains(s, "pelayan menutup sambungan selepas balasan") ||
+	return strings.Contains(s, msgSSHTutup) || strings.Contains(s, "pelayan menutup sambungan selepas") ||
 		strings.Contains(s, "pelayan tidak membalas payload")
 }
 
